@@ -515,3 +515,25 @@ export const SFX_DIG: {at: number; file: string; vol?: number; dur?: number}[] =
   {at: 1676 + 120, file: 'pop', vol: 0.4, dur: 10},
   {at: 1676 + 126, file: 'pop', vol: 0.4, dur: 10},
 ];
+
+// 「もしも蚊が絶滅したら？」 場面の開始：k0 0 / k1 66 / k2 276 / k3 486 / k4 696 / k5 936 / k6 1146 / k7 1386 / k8 1596
+export const SFX_KA: {at: number; file: string; vol?: number; dur?: number}[] = [
+  {at: 0, file: 'hit', vol: 0.45, dur: 20},
+  {at: 0, file: 'rumble', vol: 0.35, dur: 66},
+  {at: 56, file: 'whoosh', vol: 0.45, dur: 25},
+  {at: 66, file: 'wind', vol: 0.2, dur: 210},
+  {at: 66 + 14, file: 'ding', vol: 0.4, dur: 25},
+  {at: 66 + 96, file: 'whoosh', vol: 0.5, dur: 25},
+  {at: 66 + 100, file: 'glass', vol: 0.35, dur: 30},
+  {at: 276, file: 'wind', vol: 0.15, dur: 210},
+  {at: 486 + 20, file: 'pop', vol: 0.45, dur: 10},
+  {at: 486 + 70, file: 'pop', vol: 0.45, dur: 10},
+  {at: 486 + 125, file: 'pop', vol: 0.45, dur: 10},
+  {at: 486 + 170, file: 'pop', vol: 0.45, dur: 10},
+  {at: 696 + 30, file: 'ding', vol: 0.45, dur: 25},
+  {at: 936, file: 'whoosh', vol: 0.35, dur: 25},
+  {at: 1146, file: 'wind', vol: 0.35, dur: 240},
+  {at: 1386 + 30, file: 'ding', vol: 0.45, dur: 25},
+  {at: 1596, file: 'whoosh', vol: 0.35, dur: 25},
+  {at: 1596 + 14, file: 'pop', vol: 0.35, dur: 10},
+];
