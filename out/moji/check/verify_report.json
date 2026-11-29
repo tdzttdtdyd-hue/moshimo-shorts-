@@ -1,0 +1,166 @@
+{
+  "video": "out/moji/moji_final.mp4",
+  "results": [
+    {
+      "name": "解像度 1080x1920",
+      "pass": true,
+      "detail": "1080x1920"
+    },
+    {
+      "name": "30fps",
+      "pass": true,
+      "detail": "30/1"
+    },
+    {
+      "name": "尺 48〜56秒",
+      "pass": true,
+      "detail": "51.20s / 1536 frames"
+    },
+    {
+      "name": "H.264 / yuv420p",
+      "pass": true,
+      "detail": "h264 yuv420p"
+    },
+    {
+      "name": "音声トラック（BGM＋効果音）",
+      "pass": true,
+      "detail": "aac 48000Hz"
+    },
+    {
+      "name": "0.5秒以上の静止区間なし（スライドショー化していない）",
+      "pass": true,
+      "detail": "0件"
+    },
+    {
+      "name": "意図しない黒画面なし",
+      "pass": true,
+      "detail": "0件"
+    },
+    {
+      "name": "音声ピーク -1dBFS 以下（クリップなし）",
+      "pass": true,
+      "detail": "-12.9 dBFS"
+    },
+    {
+      "name": "コンタクトシート作成",
+      "pass": true,
+      "detail": "out/moji/check/contact_sheet.png"
+    },
+    {
+      "name": "テロップがセーフエリア内",
+      "pass": true,
+      "detail": "14 フレーム検査 / 違反 0"
+    },
+    {
+      "name": "テロップ同士の重なりなし",
+      "pass": true,
+      "detail": "違反 0"
+    },
+    {
+      "name": "テロップが横幅に収まる",
+      "pass": true,
+      "detail": "違反 0"
+    },
+    {
+      "name": "書体：テーマ・経過時間・語りは明朝体、その他はゴシック体",
+      "pass": true,
+      "detail": "違反 0"
+    },
+    {
+      "name": "日本語フォント（ゴシック: Noto Sans JP / 明朝: Noto Serif JP）読込",
+      "pass": true,
+      "detail": "sans 75 / serif 50 subsets"
+    },
+    {
+      "name": "コンソール / WebGL エラーなし",
+      "pass": true,
+      "detail": "0件"
+    }
+  ],
+  "frames": [
+    {
+      "frame": 0,
+      "what": "m0_cold custom@0",
+      "boxes": 6,
+      "issues": []
+    },
+    {
+      "frame": 30,
+      "what": "hook title",
+      "boxes": 6,
+      "issues": []
+    },
+    {
+      "frame": 30,
+      "what": "m0_cold custom@30",
+      "boxes": 6,
+      "issues": []
+    },
+    {
+      "frame": 94,
+      "what": "m1_chorei caption0",
+      "boxes": 6,
+      "issues": []
+    },
+    {
+      "frame": 210,
+      "what": "m1_chorei caption1",
+      "boxes": 6,
+      "issues": []
+    },
+    {
+      "frame": 334,
+      "what": "m2_couple caption0",
+      "boxes": 6,
+      "issues": []
+    },
+    {
+      "frame": 456,
+      "what": "m2_couple caption1",
+      "boxes": 6,
+      "issues": []
+    },
+    {
+      "frame": 574,
+      "what": "m3_tools caption0",
+      "boxes": 6,
+      "issues": []
+    },
+    {
+      "frame": 692,
+      "what": "m3_tools caption1",
+      "boxes": 6,
+      "issues": []
+    },
+    {
+      "frame": 814,
+      "what": "m4_phone caption0",
+      "boxes": 6,
+      "issues": []
+    },
+    {
+      "frame": 922,
+      "what": "m4_phone caption1",
+      "boxes": 6,
+      "issues": []
+    },
+    {
+      "frame": 1054,
+      "what": "m5_diet caption0",
+      "boxes": 6,
+      "issues": []
+    },
+    {
+      "frame": 1294,
+      "what": "m6_end caption0",
+      "boxes": 6,
+      "issues": []
+    },
+    {
+      "frame": 1412,
+      "what": "m6_end caption1",
+      "boxes": 6,
+      "issues": []
+    }
+  ]
+}
