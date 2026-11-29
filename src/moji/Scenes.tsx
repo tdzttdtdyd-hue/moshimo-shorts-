@@ -452,7 +452,7 @@ export const M6: React.FC = () => {
   return (
     <AbsoluteFill>
       <Stage bg="#f0a070" shadows={false} fog={['#f0b088', 25, 140]}>
-        <CameraRig keys={CAM_6} shakes={[HANDHELD]} />
+        <CameraRig keys={CAM_6} shakes={[{from: 0, dur: 5000, amp: 0.06}]} />
         <SkyDome top="#5a6aa8" horizon="#ffb47a" sunDir={[-0.1, 0.06, -1]} sunColor="#ffd090" sunPower={18} radius={300} />
         <hemisphereLight args={['#ffd0a8', '#4a5a3a', 0.9]} />
         <directionalLight position={[-5, 4, -30]} intensity={1.8} color="#ffc890" />
@@ -466,7 +466,7 @@ export const M6: React.FC = () => {
           <meshStandardMaterial color="#e8a070" roughness={0.1} metalness={0.4} />
         </mesh>
         {/* 川面のきらめき */}
-        {Array.from({length: 40}).map((_, i) => {
+        {Array.from({length: 90}).map((_, i) => {
           const r = mulberry32(i + 300);
           const x = ((r() * 60 + f * (0.03 + r() * 0.04)) % 60) - 30;
           return (
@@ -480,10 +480,10 @@ export const M6: React.FC = () => {
         <Human position={[0, 0.15 - 0.96, 0]} rotation={[0, Math.PI + 0.15, 0]} outfit={{shirt: '#4a6a9a', pants: '#2a2a34', skin: '#e3b08e', hair: '#1c1714'}} p={pose({lHip: [1.45, 0.12], rHip: [1.45, 0.12], lKn: 0.35, rKn: 0.5, lSh: [-0.35, 0.3], lEl: 0.2, rSh: [-0.35, 0.3], rEl: 0.2, head: -0.1 + 0.03 * Math.sin(f * 0.05), spine: -0.15})} />
         {/* 夕焼けを飛ぶ鳥 */}
         {Array.from({length: 7}).map((_, i) => {
-          const x = -12 + ((f * 0.05 + i * 3.2) % 26);
+          const x = -8 + ((f * 0.09 + i * 2.4) % 17);
           const flap = Math.sin(f * 0.4 + i) * 0.6;
           return (
-            <group key={i} position={[x, 6 + (i % 3) * 0.8, -20 - i]}>
+            <group key={i} position={[x, 3.6 + (i % 3) * 0.6 + 0.2 * Math.sin(f * 0.1 + i), -9 - i * 0.8]}>
               {[-1, 1].map((s) => (
                 <mesh key={s} rotation={[0, 0, s * flap]} position={[s * 0.25, 0, 0]}>
                   <boxGeometry args={[0.5, 0.03, 0.12]} />
