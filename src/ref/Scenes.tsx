@@ -156,8 +156,8 @@ const Room: React.FC<{tv?: boolean; plant?: boolean; door?: number}> = ({tv = tr
 );
 // 正面からの標準のカメラ（人は画面の中ほど・字幕の上に）
 const camFront = (dx: number, dz = 0, y = 1.75, look = 1.0, dist = 8.6): CamKey[] => [
-  {f: 0, pos: [-0.5 + dx, y, dist + dz], look: [0, look, 0], fov: 45},
-  {f: 300, pos: [0.6 + dx, y + 0.1, dist - 0.9 + dz], look: [0.1, look, 0], fov: 45},
+  {f: 0, pos: [-1.1 + dx, y, dist + dz], look: [-0.1, look, 0], fov: 45},
+  {f: 270, pos: [1.1 + dx, y + 0.15, dist - 1.8 + dz], look: [0.15, look, 0], fov: 45, ease: (t: number) => t},
 ];
 
 // ---------- 0. 冒頭：言い合うふたり → 審判が走ってきてイエローカード ----------
@@ -172,7 +172,7 @@ export const R0: React.FC = () => {
   return (
     <AbsoluteFill>
       <Stage bg="#efe6d8" shadows={false}>
-        <CameraRig keys={CAM_0} shakes={[{from: 12, dur: 14, amp: 0.06}]} />
+        <CameraRig keys={CAM_0} shakes={[{from: 0, dur: 5000, amp: 0.035}, {from: 12, dur: 14, amp: 0.06}]} />
         <Room />
         <Human position={[-0.95, 0, 0]} rotation={[0, Math.PI / 2 - 0.2, 0]} outfit={BF} p={ARGUE(f)} />
         <Human position={[0.95, 0, 0]} rotation={[0, -Math.PI / 2 + 0.2, 0]} outfit={GF} p={HIPS(f)} longHair />
@@ -192,7 +192,7 @@ export const R1: React.FC = () => {
   return (
     <AbsoluteFill>
       <Stage bg="#efe6d8" shadows={false}>
-        <CameraRig keys={CAM_1} shakes={[{from: 112, dur: 14, amp: 0.05}]} />
+        <CameraRig keys={CAM_1} shakes={[{from: 0, dur: 5000, amp: 0.035}, {from: 112, dur: 14, amp: 0.05}]} />
         <Room />
         <Human position={[-0.9, 0, 0.1]} rotation={[0, Math.PI / 2 - 0.25, 0]} outfit={BF} p={SCRATCH(f)} />
         <Human position={[0.9, 0, 0.1]} rotation={[0, -Math.PI / 2 + 0.25, 0]} outfit={GF} p={pose({rSh: [1.45, 0.05], rEl: 0.25 + 0.05 * Math.sin(f * 0.3), lSh: [0.3, 0.45], lEl: 1.8, spine: 0.06})} rHand={<PhoneInHand />} longHair />
@@ -227,7 +227,7 @@ export const R2: React.FC = () => {
   return (
     <AbsoluteFill>
       <Stage bg="#efe6d8" shadows={false}>
-        <CameraRig keys={CAM_2} shakes={[{from: 106, dur: 12, amp: 0.04}]} />
+        <CameraRig keys={CAM_2} shakes={[{from: 0, dur: 5000, amp: 0.035}, {from: 106, dur: 12, amp: 0.04}]} />
         <Room tv={false} />
         <Table />
         <Chair p={[-1.15, 0, 0]} ry={Math.PI / 2} />
@@ -247,8 +247,8 @@ export const R2: React.FC = () => {
 
 // ---------- 3. 半年：昔の話 → オフサイド（副審が旗を上げ、床にライン） ----------
 const CAM_3: CamKey[] = [
-  {f: 0, pos: [0.2, 3.6, 8.2], look: [0, 0.75, 0], fov: 45},
-  {f: 210, pos: [0.8, 3.4, 7.4], look: [0, 0.75, 0], fov: 45},
+  {f: 0, pos: [-0.6, 3.7, 8.4], look: [0, 0.75, 0], fov: 45},
+  {f: 210, pos: [1.2, 3.3, 6.9], look: [0.1, 0.75, 0], fov: 45, ease: (t: number) => t},
 ];
 export const R3: React.FC = () => {
   const f = useCurrentFrame();
@@ -257,7 +257,7 @@ export const R3: React.FC = () => {
   return (
     <AbsoluteFill>
       <Stage bg="#efe6d8" shadows={false}>
-        <CameraRig keys={CAM_3} shakes={[{from: 104, dur: 12, amp: 0.04}]} />
+        <CameraRig keys={CAM_3} shakes={[{from: 0, dur: 5000, amp: 0.035}, {from: 104, dur: 12, amp: 0.04}]} />
         <Room />
         {/* 昔の話をする彼氏：人さし指を立てて、身をのり出す（ラインをこえている） */}
         <Human position={[-0.55, 0, 0.1]} rotation={[0, Math.PI / 2 - 0.2, 0]} outfit={BF} p={pose({rSh: [2.1, 0.15], rEl: 0.6 + 0.1 * Math.sin(f * 0.3), lSh: [0.3, 0.2], lEl: 0.6, spine: 0.12})} />
@@ -317,8 +317,8 @@ const screenTex = (() => {
   };
 })();
 const CAM_4: CamKey[] = [
-  {f: 0, pos: [0.2, 2.0, 9.6], look: [0.4, 1.15, 0], fov: 45},
-  {f: 240, pos: [1.0, 2.0, 8.6], look: [0.4, 1.15, 0], fov: 45},
+  {f: 0, pos: [-0.6, 2.0, 9.8], look: [0.3, 1.15, 0], fov: 45},
+  {f: 240, pos: [1.4, 2.1, 8.2], look: [0.5, 1.15, 0], fov: 45, ease: (t: number) => t},
 ];
 export const R4: React.FC = () => {
   const f = useCurrentFrame();
@@ -327,7 +327,7 @@ export const R4: React.FC = () => {
   return (
     <AbsoluteFill>
       <Stage bg="#efe6d8" shadows={false}>
-        <CameraRig keys={CAM_4} />
+        <CameraRig keys={CAM_4} shakes={[{from: 0, dur: 5000, amp: 0.035}]} />
         <Room tv={false} />
         <Human position={[-1.3, 0, 0.3]} rotation={[0, Math.PI / 2 - 0.2, 0]} outfit={BF} p={f < 116 ? ARGUE(f) : pose({lSh: [0.1, 0.1], rSh: [0.1, 0.1], head: 0.3, spine: 0.08})} />
         <Human position={[0.2, 0, 0.3]} rotation={[0, -Math.PI / 2 + 0.2, 0]} outfit={GF} p={f < 116 ? ARGUE(f + 10) : pose({rSh: [1.4, 0.1], rEl: 0.1, lSh: [0.3, 0.5], lEl: 1.8})} longHair />
@@ -383,7 +383,7 @@ export const R5: React.FC = () => {
   return (
     <AbsoluteFill>
       <Stage bg="#2a2a3a" shadows={false}>
-        <CameraRig keys={CAM_5} />
+        <CameraRig keys={CAM_5} shakes={[{from: 0, dur: 5000, amp: 0.035}]} />
         <Room />
         <pointLight position={[0, 2.4, 1]} intensity={6} distance={8} color="#ffd8a0" />
         <Human position={[bx, 0, 0.1]} rotation={[0, bRy, 0]} outfit={BF} p={walking ? walkPose((bDist / 1.5) * Math.PI * 2, 0.7) : f < 30 ? pose({rSh: [2.8, 0.2], rEl: 0.6, lSh: [2.6, 0.3], lEl: 0.7, spine: -0.1}) : pose({head: 0.2, lSh: [0.1, 0.1], rSh: [0.1, 0.1]})} />
@@ -422,7 +422,7 @@ export const R6: React.FC = () => {
   return (
     <AbsoluteFill>
       <Stage bg="#efe6d8" shadows={false}>
-        <CameraRig keys={CAM_6} shakes={[{from: 94, dur: 14, amp: 0.06}]} />
+        <CameraRig keys={CAM_6} shakes={[{from: 0, dur: 5000, amp: 0.035}, {from: 94, dur: 14, amp: 0.06}]} />
         <Room tv={false} door={door} />
         <Table p={[0.6, 0, 0.9]} />
         {/* 記念日のケーキ */}
@@ -464,8 +464,8 @@ const PETALS = (() => {
   return Array.from({length: 120}).map(() => ({x: (r() - 0.5) * 8, y: r() * 6, z: (r() - 0.5) * 5, v: 0.008 + r() * 0.012, ph: r() * 6, c: r() < 0.6 ? '#ffc8d8' : '#ffffff'}));
 })();
 const CAM_7: CamKey[] = [
-  {f: 0, pos: [0, 1.9, 9.0], look: [0, 1.15, 0], fov: 45},
-  {f: 270, pos: [0.3, 1.8, 7.4], look: [0, 1.2, 0], fov: 45},
+  {f: 0, pos: [-0.8, 1.9, 9.4], look: [0, 1.15, 0], fov: 45},
+  {f: 270, pos: [0.8, 1.8, 7.0], look: [0, 1.2, 0], fov: 45, ease: (t: number) => t},
 ];
 export const R7: React.FC = () => {
   const f = useCurrentFrame();
@@ -475,7 +475,7 @@ export const R7: React.FC = () => {
   return (
     <AbsoluteFill>
       <Stage bg="#cfe6f8" shadows={false} fog={['#e0eef8', 20, 70]}>
-        <CameraRig keys={CAM_7} shakes={blow ? [{from: 120, dur: 30, amp: 0.02}] : []} />
+        <CameraRig keys={CAM_7} shakes={[{from: 0, dur: 5000, amp: 0.035}, ...(blow ? [{from: 120, dur: 30, amp: 0.02}] : [])]} />
         <hemisphereLight args={['#ffffff', '#8aa06a', 1.2]} />
         <directionalLight position={[4, 8, 6]} intensity={1.8} color="#fff4e0" />
         <ambientLight intensity={0.3} />
