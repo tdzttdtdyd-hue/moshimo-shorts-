@@ -425,7 +425,7 @@ export const S6: React.FC = () => {
           </>
         )}
       </Stage>
-      <AbsoluteFill style={{background: '#000', opacity: interpolate(f, [144, 150, 156], [0, 1, 0], clamp)}} />
+      <AbsoluteFill style={{background: '#0a1030', opacity: interpolate(f, [144, 150, 156], [0, 0.55, 0], clamp)}} />
       <Vignette strength={0.45} />
     </AbsoluteFill>
   );
