@@ -403,9 +403,9 @@ const MEMBERS = (() => {
   return out;
 })();
 const CAM_5: CamKey[] = [
-  {f: 0, pos: [0.4, 2.1, 1.2], look: [0, 2.1, -2.5], fov: 48},
-  {f: 60, pos: [0.3, 2.2, 1.0], look: [0, 2.1, -2.5], fov: 48},
-  {f: 240, pos: [0.6, 4.2, 9.5], look: [0, 1.4, -1.5], fov: 50},
+  {f: 0, pos: [0.9, 2.0, 1.8], look: [0, 2.1, -2.5], fov: 48},
+  {f: 70, pos: [-0.2, 2.3, 1.0], look: [0, 2.1, -2.5], fov: 48, ease: LIN},
+  {f: 240, pos: [0.6, 4.2, 9.5], look: [0, 1.4, -1.5], fov: 50, ease: LIN},
 ];
 export const M5: React.FC = () => {
   const f = useCurrentFrame();
@@ -441,8 +441,8 @@ export const M5: React.FC = () => {
 
 // ---------- 6. しめ：夕暮れの川原。満タンの 100 文字 ----------
 const CAM_6: CamKey[] = [
-  {f: 0, pos: [2.6, 1.6, 4.6], look: [0, 1.0, 0], fov: 46},
-  {f: 270, pos: [1.0, 1.3, 3.2], look: [0, 1.05, 0], fov: 46, ease: LIN},
+  {f: 0, pos: [3.6, 1.9, 5.6], look: [0, 1.0, 0], fov: 46},
+  {f: 270, pos: [0.4, 1.3, 3.0], look: [0, 1.05, 0], fov: 46, ease: LIN},
 ];
 export const M6: React.FC = () => {
   const f = useCurrentFrame();
@@ -465,6 +465,17 @@ export const M6: React.FC = () => {
           <planeGeometry args={[200, 10]} />
           <meshStandardMaterial color="#e8a070" roughness={0.1} metalness={0.4} />
         </mesh>
+        {/* 川面のきらめき */}
+        {Array.from({length: 40}).map((_, i) => {
+          const r = mulberry32(i + 300);
+          const x = ((r() * 60 + f * (0.03 + r() * 0.04)) % 60) - 30;
+          return (
+            <mesh key={'w' + i} rotation={[-Math.PI / 2, 0, 0]} position={[x, 0.02, -5 - r() * 8]}>
+              <planeGeometry args={[0.8 + r() * 1.2, 0.05]} />
+              <meshBasicMaterial color="#fff0c8" transparent opacity={0.4 + 0.4 * Math.sin(f * 0.2 + i)} toneMapped={false} />
+            </mesh>
+          );
+        })}
         {/* 川原にすわる人（足を前にのばして） */}
         <Human position={[0, 0.15 - 0.96, 0]} rotation={[0, Math.PI + 0.15, 0]} outfit={{shirt: '#4a6a9a', pants: '#2a2a34', skin: '#e3b08e', hair: '#1c1714'}} p={pose({lHip: [1.45, 0.12], rHip: [1.45, 0.12], lKn: 0.35, rKn: 0.5, lSh: [-0.35, 0.3], lEl: 0.2, rSh: [-0.35, 0.3], rEl: 0.2, head: -0.1 + 0.03 * Math.sin(f * 0.05), spine: -0.15})} />
         {/* 夕焼けを飛ぶ鳥 */}
