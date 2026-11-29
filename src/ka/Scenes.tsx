@@ -131,13 +131,12 @@ const Fan: React.FC<{p: V3; f: number}> = ({p, f}) => (
   </group>
 );
 const CAM_2: CamKey[] = [
-  {f: 0, pos: [1.9, 2.5, 2.9], look: [0.2, 0.75, -0.8], fov: 50},
-  {f: 210, pos: [1.5, 2.25, 2.4], look: [0.2, 0.75, -0.8], fov: 50},
+  {f: 0, pos: [2.3, 2.7, 3.3], look: [0.3, 0.8, -0.8], fov: 50},
+  {f: 210, pos: [0.9, 2.0, 2.1], look: [0.1, 0.7, -0.8], fov: 50, ease: LIN},
 ];
 export const K2: React.FC = () => {
   const f = useCurrentFrame();
   const breathe = Math.sin(f * 0.09) * 0.012;
-  const curtain = Math.sin(f * 0.05) * 0.12;
   return (
     <AbsoluteFill>
       <Stage bg="#0b0f1c" shadows={false}>
@@ -156,9 +155,6 @@ export const K2: React.FC = () => {
           <circleGeometry args={[0.12, 24]} />
           <meshBasicMaterial color="#fff6d8" toneMapped={false} />
         </mesh>
-        <group position={[0.55, 2.3, -1.55]} rotation={[0.12 + curtain, 0, 0.02]}>
-          <Box p={[0, -0.6, 0]} s={[0.35, 1.2, 0.02]} c="#c8d0e0" />
-        </group>
         <BedK p={[0, 0, -0.15]} />
         {/* あおむけで眠る人と、かけ布団 */}
         <Human position={[0, 0.66 + breathe, 0.67]} rotation={[-Math.PI / 2, 0, 0]} outfit={{shirt: '#8aa0c8', pants: '#5a6a8a', skin: '#e3b08e', hair: '#2b211c'}} p={pose({lSh: [0, 0.18], rSh: [0, 0.18]})} />
@@ -481,8 +477,8 @@ export const K7: React.FC = () => {
 
 // ---------- 8. しめ：夏の夜の縁側。大きな月の前を、1匹の蚊が横切る ----------
 const CAM_8: CamKey[] = [
-  {f: 0, pos: [0, 1.2, 3.2], look: [0, 4.2, -20], fov: 42},
-  {f: 210, pos: [0.6, 1.0, 6.2], look: [0, 3.2, -20], fov: 46},
+  {f: 0, pos: [-0.8, 1.3, 2.6], look: [0, 4.4, -20], fov: 42},
+  {f: 210, pos: [1.0, 1.0, 7.4], look: [0, 3.2, -20], fov: 46, ease: LIN},
 ];
 export const K8: React.FC = () => {
   const f = useCurrentFrame();
@@ -522,6 +518,20 @@ export const K8: React.FC = () => {
         {/* 月の前を横切る、1匹の蚊（シルエット） */}
         <Mosquito position={mPos} rotation={[0, Math.PI / 2, 0]} scale={0.9} f={f} fly={1} />
         <pointLight position={[0.5, 2.5, 3]} intensity={4} distance={6} color="#9db8ff" />
+        {/* 庭を飛ぶホタル */}
+        {Array.from({length: 36}).map((_, i) => {
+          const r = mulberry32(i + 900);
+          const x = (r() - 0.5) * 14 + Math.sin(f * 0.02 + i) * 0.8;
+          const y = 0.6 + r() * 2.2 + Math.sin(f * 0.03 + i * 2) * 0.3;
+          const z = -3 - r() * 10 + Math.cos(f * 0.02 + i) * 0.6;
+          const blink = 0.25 + 0.75 * Math.max(0, Math.sin(f * 0.12 + i * 1.7));
+          return (
+            <mesh key={i} position={[x, y, z]} scale={0.05 + 0.03 * blink}>
+              <sphereGeometry args={[1, 8, 6]} />
+              <meshBasicMaterial color="#d8ff8a" transparent opacity={blink} toneMapped={false} />
+            </mesh>
+          );
+        })}
       </Stage>
       <Vignette strength={0.45} />
     </AbsoluteFill>
