@@ -1,0 +1,262 @@
+{
+  "video": "out/dig/dig_final.mp4",
+  "results": [
+    {
+      "name": "解像度 1080x1920",
+      "pass": true,
+      "detail": "1080x1920"
+    },
+    {
+      "name": "30fps",
+      "pass": true,
+      "detail": "30/1"
+    },
+    {
+      "name": "尺 60〜65秒",
+      "pass": true,
+      "detail": "62.87s / 1886 frames"
+    },
+    {
+      "name": "H.264 / yuv420p",
+      "pass": true,
+      "detail": "h264 yuv420p"
+    },
+    {
+      "name": "音声トラック（BGM＋効果音）",
+      "pass": true,
+      "detail": "aac 48000Hz"
+    },
+    {
+      "name": "0.5秒以上の静止区間なし（スライドショー化していない）",
+      "pass": true,
+      "detail": "0件"
+    },
+    {
+      "name": "意図しない黒画面なし",
+      "pass": true,
+      "detail": "0件"
+    },
+    {
+      "name": "音声ピーク -1dBFS 以下（クリップなし）",
+      "pass": true,
+      "detail": "-8.6 dBFS"
+    },
+    {
+      "name": "コンタクトシート作成",
+      "pass": true,
+      "detail": "out/dig/check/contact_sheet.png"
+    },
+    {
+      "name": "テロップがセーフエリア内",
+      "pass": true,
+      "detail": "30 フレーム検査 / 違反 0"
+    },
+    {
+      "name": "テロップ同士の重なりなし",
+      "pass": true,
+      "detail": "違反 0"
+    },
+    {
+      "name": "テロップが横幅に収まる",
+      "pass": true,
+      "detail": "違反 0"
+    },
+    {
+      "name": "書体：テーマ・経過時間・語りは明朝体、その他はゴシック体",
+      "pass": true,
+      "detail": "違反 0"
+    },
+    {
+      "name": "日本語フォント（ゴシック: Noto Sans JP / 明朝: Noto Serif JP）読込",
+      "pass": true,
+      "detail": "sans 78 / serif 52 subsets"
+    },
+    {
+      "name": "コンソール / WebGL エラーなし",
+      "pass": true,
+      "detail": "0件"
+    }
+  ],
+  "frames": [
+    {
+      "frame": 0,
+      "what": "d0_cold custom@0",
+      "boxes": 6,
+      "issues": []
+    },
+    {
+      "frame": 30,
+      "what": "hook title",
+      "boxes": 6,
+      "issues": []
+    },
+    {
+      "frame": 30,
+      "what": "d0_cold custom@30",
+      "boxes": 6,
+      "issues": []
+    },
+    {
+      "frame": 94,
+      "what": "d1_start caption0",
+      "boxes": 7,
+      "issues": []
+    },
+    {
+      "frame": 124,
+      "what": "d1_start card0",
+      "boxes": 7,
+      "issues": []
+    },
+    {
+      "frame": 192,
+      "what": "d1_start caption1",
+      "boxes": 6,
+      "issues": []
+    },
+    {
+      "frame": 304,
+      "what": "d2_kola caption0",
+      "boxes": 7,
+      "issues": []
+    },
+    {
+      "frame": 334,
+      "what": "d2_kola card0",
+      "boxes": 7,
+      "issues": []
+    },
+    {
+      "frame": 422,
+      "what": "d2_kola caption1",
+      "boxes": 7,
+      "issues": []
+    },
+    {
+      "frame": 459,
+      "what": "d2_kola callout0",
+      "boxes": 7,
+      "issues": []
+    },
+    {
+      "frame": 544,
+      "what": "d3_moho caption0",
+      "boxes": 6,
+      "issues": []
+    },
+    {
+      "frame": 646,
+      "what": "d3_moho card0",
+      "boxes": 7,
+      "issues": []
+    },
+    {
+      "frame": 744,
+      "what": "d4_mantle caption0",
+      "boxes": 5,
+      "issues": []
+    },
+    {
+      "frame": 846,
+      "what": "d4_mantle caption1",
+      "boxes": 7,
+      "issues": []
+    },
+    {
+      "frame": 866,
+      "what": "d4_mantle card0",
+      "boxes": 7,
+      "issues": []
+    },
+    {
+      "frame": 954,
+      "what": "d5_outer caption0",
+      "boxes": 6,
+      "issues": []
+    },
+    {
+      "frame": 1000,
+      "what": "d5_outer card0",
+      "boxes": 7,
+      "issues": []
+    },
+    {
+      "frame": 1068,
+      "what": "d5_outer caption1",
+      "boxes": 6,
+      "issues": []
+    },
+    {
+      "frame": 1194,
+      "what": "d6_inner caption0",
+      "boxes": 6,
+      "issues": []
+    },
+    {
+      "frame": 1230,
+      "what": "d6_inner card0",
+      "boxes": 7,
+      "issues": []
+    },
+    {
+      "frame": 1312,
+      "what": "d6_inner caption1",
+      "boxes": 7,
+      "issues": []
+    },
+    {
+      "frame": 1332,
+      "what": "d6_inner card1",
+      "boxes": 7,
+      "issues": []
+    },
+    {
+      "frame": 1434,
+      "what": "d7_center caption0",
+      "boxes": 6,
+      "issues": []
+    },
+    {
+      "frame": 1522,
+      "what": "d7_center caption1",
+      "boxes": 6,
+      "issues": []
+    },
+    {
+      "frame": 1606,
+      "what": "d7_center custom@200",
+      "boxes": 7,
+      "issues": []
+    },
+    {
+      "frame": 1612,
+      "what": "d7_center caption2",
+      "boxes": 7,
+      "issues": []
+    },
+    {
+      "frame": 1626,
+      "what": "d7_center card0",
+      "boxes": 7,
+      "issues": []
+    },
+    {
+      "frame": 1712,
+      "what": "d8_end caption0",
+      "boxes": 6,
+      "issues": []
+    },
+    {
+      "frame": 1839,
+      "what": "d8_end callout0",
+      "boxes": 8,
+      "issues": []
+    },
+    {
+      "frame": 1842,
+      "what": "d8_end callout1",
+      "boxes": 8,
+      "issues": []
+    }
+  ]
+}
