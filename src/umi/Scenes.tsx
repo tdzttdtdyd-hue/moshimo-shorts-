@@ -136,8 +136,8 @@ const MW = 120, MH = 120 * ((39.5 - 29.5) / ((136.5 - 124.5) * Math.cos((34.5 * 
 const FUKUOKA = mapXY(130.4, 33.59, MW, MH);
 const BUSAN = mapXY(129.04, 35.1, MW, MH);
 const CAM_2: CamKey[] = [
-  {f: 0, pos: [4, 105, 55], look: [2, 0, 4], fov: 46},
-  {f: 210, pos: [-4, 62, 30], look: [-6, 0, -2], fov: 46},
+  {f: 0, pos: [8, 92, 52], look: [4, 0, 4], fov: 46},
+  {f: 210, pos: [-10, 50, 20], look: [-8, 0, -4], fov: 46, ease: LIN},
 ];
 export const U2: React.FC = () => {
   const f = useCurrentFrame();
@@ -277,8 +277,8 @@ const Everest: React.FC<{grow: number}> = ({grow}) => {
   );
 };
 const CAM_3: CamKey[] = [
-  {f: 0, pos: [0, 20, 150], look: [0, -40, 0], fov: 50},
-  {f: 130, pos: [0, -30, 135], look: [0, -62, 0], fov: 52},
+  {f: 0, pos: [-10, 24, 165], look: [0, -36, 0], fov: 50},
+  {f: 130, pos: [-16, -34, 118], look: [0, -66, 0], fov: 52, ease: LIN},
   {f: 270, pos: [10, -30, 160], look: [0, -46, 0], fov: 54},
 ];
 const EVE_TOP: V3 = [0, TRENCH_BOTTOM + EVE_H, 1];
@@ -329,8 +329,8 @@ export const U3: React.FC = () => {
 
 // ---------- 4. 2週間：日の光の下に、タイタニック号 ----------
 const CAM_4: CamKey[] = [
-  {f: 0, pos: [170, 55, 210], look: [0, 8, 0], fov: 40},
-  {f: 210, pos: [135, 32, 190], look: [0, 10, 10], fov: 40},
+  {f: 0, pos: [200, 64, 225], look: [0, 6, 0], fov: 40},
+  {f: 210, pos: [110, 22, 175], look: [0, 10, 20], fov: 40, ease: LIN},
 ];
 export const U4: React.FC = () => {
   const f = useCurrentFrame();
@@ -368,7 +368,18 @@ export const U4: React.FC = () => {
           return <Box key={i} p={[(r() - 0.5) * 120, -1 + r(), -80 - r() * 60]} s={[1 + r() * 4, 0.6 + r() * 2, 1 + r() * 5]} rot={[r(), r() * 3, r()]} c="#5a3a2a" />;
         })}
         {/* 大きさがわかるよう、船首の前に立つ人 */}
-        <Human position={[14, -1.2, 78]} rotation={[0, -2.6, 0]} outfit={{shirt: '#e8c040', pants: '#3a4458', skin: '#e3b08e', hair: '#1c1714'}} p={pose({head: -0.3 + 0.05 * Math.sin(f * 0.04)})} scale={1.0} />
+        <Human position={[30 - (f / 30) * 1.2 * 0.5, -1.2, 110 - (f / 30) * 1.2 * 0.85]} rotation={[0, Math.PI + 0.53, 0]} outfit={{shirt: '#e8c040', pants: '#3a4458', skin: '#e3b08e', hair: '#1c1714'}} p={walkPose(((f / 30) * 1.2 / 1.5) * Math.PI * 2, 0.9)} scale={1.0} />
+        {/* 風に流される砂ぼこり */}
+        {Array.from({length: 90}).map((_, i) => {
+          const r = mulberry32(i + 800);
+          const x = ((r() * 300 + f * (0.6 + r() * 0.6)) % 300) - 150;
+          return (
+            <mesh key={i} position={[x, 0.5 + r() * 10, 40 + r() * 140]} scale={0.25 + r() * 0.35}>
+              <sphereGeometry args={[1, 6, 4]} />
+              <meshBasicMaterial color="#c8b8a0" transparent opacity={0.45} />
+            </mesh>
+          );
+        })}
       </Stage>
       <Vignette strength={0.3} />
     </AbsoluteFill>
