@@ -579,3 +579,20 @@ export const SFX_REF: {at: number; file: string; vol?: number; dur?: number}[] =
   {at: 1416 + 120, file: 'whistle', vol: 0.9, dur: 40},
   {at: 1416 + 126, file: 'ding', vol: 0.45, dur: 25},
 ];
+
+// 「もしも頭の上に年収が表示される世界だったら？」 場面の開始：n0 0 / n1 66 / n2 306 / n3 546 / n4 786 / n5 1026 / n6 1266
+export const SFX_NEN: {at: number; file: string; vol?: number; dur?: number}[] = [
+  {at: 0, file: 'coins', vol: 0.5, dur: 40},
+  {at: 0, file: 'wind', vol: 0.25, dur: 66},
+  {at: 66 + 40, file: 'ding', vol: 0.45, dur: 25},
+  {at: 306 + 100, file: 'coin', vol: 0.5, dur: 20},
+  {at: 306 + 110, file: 'whoosh', vol: 0.3, dur: 25},
+  {at: 546 + 120, file: 'pop', vol: 0.35, dur: 10},
+  {at: 786 + 60, file: 'whoosh', vol: 0.35, dur: 25},
+  {at: 786 + 150, file: 'coins', vol: 0.4, dur: 40},
+  {at: 1026 + 10, file: 'pop', vol: 0.3, dur: 10},
+  {at: 1026 + 80, file: 'pop', vol: 0.3, dur: 10},
+  {at: 1026 + 150, file: 'pop', vol: 0.3, dur: 10},
+  {at: 1266 + 10, file: 'ding', vol: 0.4, dur: 25},
+  {at: 1266 + 216, file: 'glass', vol: 0.3, dur: 30},
+];

@@ -27,6 +27,8 @@ import {DigVideo} from './dig/DigVideo';
 import {KaVideo} from './ka/KaVideo';
 import {UmiVideo} from './umi/UmiVideo';
 import {RefVideo} from './ref/RefVideo';
+import {NenVideo} from './nen/NenVideo';
+import {TOTAL_FRAMES as NEN_FRAMES} from './nen/script';
 import {TOTAL_FRAMES as REF_FRAMES} from './ref/script';
 import {TOTAL_FRAMES as UMI_FRAMES} from './umi/script';
 import {TOTAL_FRAMES as KA_FRAMES} from './ka/script';
@@ -79,6 +81,7 @@ export const Root: React.FC = () => (
     <Composition id="KaShort" component={KaVideo} durationInFrames={KA_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{withSfx: true, withBgm: true}} />
     <Composition id="UmiShort" component={UmiVideo} durationInFrames={UMI_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{withSfx: true, withBgm: true}} />
     <Composition id="RefShort" component={RefVideo} durationInFrames={REF_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{withSfx: true, withBgm: true}} />
+    <Composition id="NenShort" component={NenVideo} durationInFrames={NEN_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{withSfx: true, withBgm: true}} />
     <Composition id="BhTest" component={BhTest} durationInFrames={90} fps={FPS} width={WIDTH} height={HEIGHT} />
     <Composition id="BhMapTest" component={BhMapTest} durationInFrames={60} fps={FPS} width={WIDTH} height={HEIGHT} />
     <Composition id="SunLong" component={SunLongVideo} durationInFrames={TOTAL_L} fps={FPS} width={LW} height={LH} defaultProps={{withSfx: true, withBgm: true}} />
