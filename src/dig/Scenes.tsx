@@ -175,7 +175,7 @@ const Back: React.FC<{color: string}> = ({color}) => (
 const KOLA_X = 5.2;
 const KOLA_BOTTOM = -32;
 const pod2Y = (f: number) => interpolate(f, [0, 130, 240], [2, -27, -36], clamp);
-const KEYS_2 = track(240, pod2Y, () => ({pos: [1.8, 1.5, 25], look: [1.8, 0, 0], fov: 46}));
+const KEYS_2 = track(240, pod2Y, () => ({pos: [2.2, 2.6, 33], look: [2.2, 1.4, 0], fov: 46}));
 const crustFn: RockFn = (x, y, n) => {
   const band = Math.sin(y * 0.55 + n * 4 + x * 0.04) * 0.5 + 0.5;
   const deep = Math.max(0, Math.min(1, -y / 70));
@@ -218,7 +218,7 @@ export const D2: React.FC = () => {
 // ---------- 3. 35km：地殻からマントルへ ----------
 const MOHO = -46;
 const pod3Y = (f: number) => 4 - 92 * (f / 200);
-const KEYS_3 = track(200, pod3Y, (f) => ({pos: [-1.5 + f * 0.01, 2, 24], look: [0, -1, 0], fov: 46}));
+const KEYS_3 = track(200, pod3Y, (f) => ({pos: [-1.5 + f * 0.01, 2.6, 33], look: [0, 1.4, 0], fov: 46}));
 const mohoFn: RockFn = (x, y, n) => {
   const b = MOHO + n * 5 + Math.sin(x * 0.15) * 1.5;
   if (y > b) {
@@ -250,7 +250,7 @@ export const D3: React.FC = () => {
 
 // ---------- 4. 700km：ゆっくり流れる、赤く光る岩 ----------
 const pod4Y = (f: number) => 2 - 50 * (f / 210);
-const KEYS_4 = track(210, pod4Y, (f) => ({pos: [2.5 - f * 0.02, 2.5, 22 - f * 0.01], look: [0, -1.2, 0], fov: 48}));
+const KEYS_4 = track(210, pod4Y, (f) => ({pos: [2.5 - f * 0.02, 2.6, 32 - f * 0.01], look: [0, 1.4, 0], fov: 48}));
 const EMBERS = (() => {
   const r = mulberry32(31);
   return Array.from({length: 90}).map(() => ({x: (r() - 0.5) * 30, y: r() * 80, z: 0.5 + r() * 6, v: 0.04 + r() * 0.06, s: 0.04 + r() * 0.08}));
@@ -285,7 +285,7 @@ export const D4: React.FC = () => {
 // ---------- 5. 2,900km：溶けた鉄の海（外核）へ ----------
 const SEA_Y = -58;
 const SPLASH = 158;
-const pod5Y = (f: number) => (f < SPLASH ? interpolate(f, [0, SPLASH], [4, SEA_Y + 2.6], {easing: (t) => t * t * 0.55 + t * 0.45}) : SEA_Y + 2.6 - (f - SPLASH) * 0.09);
+const pod5Y = (f: number) => (f < SPLASH ? interpolate(f, [0, SPLASH], [-2, SEA_Y + 2.6], {easing: (t) => t * t * 0.55 + t * 0.45}) : SEA_Y + 2.6 - (f - SPLASH) * 0.09);
 const CAM_5: CamKey[] = track(240, (f) => pod5Y(Math.min(f, SPLASH)), (f) => {
   const py = pod5Y(Math.min(f, SPLASH));
   return {pos: [8 + f * 0.09, Math.min(1.5 + f * 0.02, -5 - py), 22 + f * 0.17], look: [0, 1.6 - f * 0.02, 0], fov: 52};
@@ -358,7 +358,7 @@ export const D5: React.FC = () => {
 
 // ---------- 6. 5,150km：固体の鉄の結晶（内核）へ ----------
 const pod6Y = (f: number) => interpolate(f, [0, 200, 240], [44, 3.6, 3.6], {...clamp, easing: (t) => 1 - Math.pow(1 - t, 2.2)});
-const CAM_6: CamKey[] = track(240, pod6Y, (f) => ({pos: [12 - f * 0.005, 6.5, 20 - f * 0.004], look: [0, 1.6, 0], fov: 50}), 6);
+const CAM_6: CamKey[] = track(240, pod6Y, (f) => ({pos: [12 - f * 0.03, 6.5 + f * 0.006, 20 - f * 0.012], look: [0, 1.6, 0], fov: 50}), 6);
 const AVOID_6: [number, number] = [12, 21];
 const STREAKS = (() => {
   const r = mulberry32(61);

@@ -512,6 +512,6 @@ export const SFX_DIG: {at: number; file: string; vol?: number; dur?: number}[] =
   {at: 1406 + 186, file: 'whoosh', vol: 0.35, dur: 25},
   {at: 1406 + 190, file: 'ding', vol: 0.4, dur: 25},
   {at: 1676, file: 'whoosh', vol: 0.45, dur: 25},
-  {at: 1676 + 30, file: 'pop', vol: 0.4, dur: 10},
-  {at: 1676 + 40, file: 'pop', vol: 0.4, dur: 10},
+  {at: 1676 + 120, file: 'pop', vol: 0.4, dur: 10},
+  {at: 1676 + 126, file: 'pop', vol: 0.4, dur: 10},
 ];

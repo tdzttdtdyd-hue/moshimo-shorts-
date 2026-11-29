@@ -113,8 +113,8 @@ export const SCENES: SceneSpec[] = [
     clock: {value: '6,371km'},
     captions: [{from: 16, to: 210, lines: ['あなたの真下 *6,371km*', 'そこは*太陽と同じ熱さ*']}],
     callouts: [
-      {key: 'you', tag: 'あなた', text: '日本', from: 30, to: 206, dx: 150, dy: 190},
-      {key: 'core', tag: '中心', text: '約5,000℃', from: 40, to: 206, dx: -200, dy: -170},
+      {key: 'you', tag: 'あなた', text: '日本', from: 120, to: 206, dx: 150, dy: 190},
+      {key: 'core', tag: '中心', text: '約5,000℃', from: 126, to: 206, dx: -200, dy: -170},
     ],
   },
 ];
