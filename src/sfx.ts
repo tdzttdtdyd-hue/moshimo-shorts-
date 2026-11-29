@@ -557,3 +557,25 @@ export const SFX_UMI: {at: number; file: string; vol?: number; dur?: number}[] =
   {at: 1416 + 100, file: 'rumble', vol: 0.35, dur: 90},
   {at: 1416 + 130, file: 'ding', vol: 0.4, dur: 25},
 ];
+
+// 「もしもカップルの喧嘩に審判がつく世界だったら？」 場面の開始：r0 0 / r1 66 / r2 306 / r3 516 / r4 726 / r5 966 / r6 1176 / r7 1416
+export const SFX_REF: {at: number; file: string; vol?: number; dur?: number}[] = [
+  {at: 0, file: 'whoosh', vol: 0.4, dur: 20},
+  {at: 6, file: 'whistle', vol: 0.8, dur: 30},
+  {at: 13, file: 'hit', vol: 0.45, dur: 20},
+  {at: 66 + 108, file: 'whistle', vol: 0.8, dur: 30},
+  {at: 66 + 118, file: 'hit', vol: 0.45, dur: 20},
+  {at: 306 + 104, file: 'whistle', vol: 0.8, dur: 30},
+  {at: 306 + 110, file: 'pop', vol: 0.4, dur: 10},
+  {at: 516 + 100, file: 'whistle', vol: 0.8, dur: 30},
+  {at: 516 + 106, file: 'pop', vol: 0.4, dur: 10},
+  {at: 726 + 108, file: 'whistle', vol: 0.8, dur: 30},
+  {at: 726 + 120, file: 'ding', vol: 0.45, dur: 25},
+  {at: 966 + 102, file: 'whistle', vol: 0.8, dur: 30},
+  {at: 966 + 108, file: 'ding', vol: 0.4, dur: 25},
+  {at: 1176 + 92, file: 'whistle', vol: 0.85, dur: 30},
+  {at: 1176 + 100, file: 'boom', vol: 0.45, dur: 40},
+  {at: 1176 + 140, file: 'whoosh', vol: 0.3, dur: 25},
+  {at: 1416 + 120, file: 'whistle', vol: 0.9, dur: 40},
+  {at: 1416 + 126, file: 'ding', vol: 0.45, dur: 25},
+];
