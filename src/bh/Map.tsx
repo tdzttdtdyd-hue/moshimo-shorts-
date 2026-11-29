@@ -46,7 +46,7 @@ export const CITIES: {name: string; lon: number; lat: number; pop: number}[] = [
 type Bounds = {lon0: number; lon1: number; lat0: number; lat1: number};
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 let polysCache: number[][][][] | null = null;
-const polys = () => {
+export const polys = () => {
   if (polysCache) return polysCache;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const topo = land10 as any;

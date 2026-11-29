@@ -25,6 +25,8 @@ import {FujiVideo} from './fuji/FujiVideo';
 import {TOTAL_FRAMES as FUJI_FRAMES} from './fuji/script';
 import {DigVideo} from './dig/DigVideo';
 import {KaVideo} from './ka/KaVideo';
+import {UmiVideo} from './umi/UmiVideo';
+import {TOTAL_FRAMES as UMI_FRAMES} from './umi/script';
 import {TOTAL_FRAMES as KA_FRAMES} from './ka/script';
 import {TOTAL_FRAMES as DIG_FRAMES} from './dig/script';
 import {TOTAL_FRAMES as BH_FRAMES} from './bh/script';
@@ -73,6 +75,7 @@ export const Root: React.FC = () => (
     <Composition id="FujiShort" component={FujiVideo} durationInFrames={FUJI_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{withSfx: true, withBgm: true}} />
     <Composition id="DigShort" component={DigVideo} durationInFrames={DIG_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{withSfx: true, withBgm: true}} />
     <Composition id="KaShort" component={KaVideo} durationInFrames={KA_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{withSfx: true, withBgm: true}} />
+    <Composition id="UmiShort" component={UmiVideo} durationInFrames={UMI_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{withSfx: true, withBgm: true}} />
     <Composition id="BhTest" component={BhTest} durationInFrames={90} fps={FPS} width={WIDTH} height={HEIGHT} />
     <Composition id="BhMapTest" component={BhMapTest} durationInFrames={60} fps={FPS} width={WIDTH} height={HEIGHT} />
     <Composition id="SunLong" component={SunLongVideo} durationInFrames={TOTAL_L} fps={FPS} width={LW} height={LH} defaultProps={{withSfx: true, withBgm: true}} />

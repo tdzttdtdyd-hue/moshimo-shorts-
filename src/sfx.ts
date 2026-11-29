@@ -537,3 +537,23 @@ export const SFX_KA: {at: number; file: string; vol?: number; dur?: number}[] = 
   {at: 1596, file: 'whoosh', vol: 0.35, dur: 25},
   {at: 1596 + 14, file: 'pop', vol: 0.35, dur: 10},
 ];
+
+// 「もしも海の水が全部消えたら？」 場面の開始：u0 0 / u1 66 / u2 306 / u3 516 / u4 786 / u5 996 / u6 1206 / u7 1416
+export const SFX_UMI: {at: number; file: string; vol?: number; dur?: number}[] = [
+  {at: 0, file: 'whoosh', vol: 0.6, dur: 30},
+  {at: 0, file: 'rumble', vol: 0.6, dur: 66},
+  {at: 66, file: 'wind', vol: 0.25, dur: 240},
+  {at: 66 + 60, file: 'pop', vol: 0.3, dur: 10},
+  {at: 66 + 130, file: 'pop', vol: 0.3, dur: 10},
+  {at: 306, file: 'whoosh', vol: 0.4, dur: 25},
+  {at: 306 + 90, file: 'ding', vol: 0.45, dur: 25},
+  {at: 516 + 30, file: 'ding', vol: 0.45, dur: 25},
+  {at: 516 + 136, file: 'rumble', vol: 0.45, dur: 60},
+  {at: 516 + 150, file: 'pop', vol: 0.4, dur: 10},
+  {at: 786, file: 'wind', vol: 0.35, dur: 210},
+  {at: 996, file: 'wind', vol: 0.4, dur: 210},
+  {at: 1206, file: 'whoosh', vol: 0.3, dur: 25},
+  {at: 1416, file: 'whoosh', vol: 0.4, dur: 25},
+  {at: 1416 + 100, file: 'rumble', vol: 0.35, dur: 90},
+  {at: 1416 + 130, file: 'ding', vol: 0.4, dur: 25},
+];
