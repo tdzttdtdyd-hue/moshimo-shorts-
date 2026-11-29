@@ -616,3 +616,18 @@ export const SFX_MOJI: {at: number; file: string; vol?: number; dur?: number}[] 
   {at: 1026 + 72, file: 'coins', vol: 0.35, dur: 40},
   {at: 1266 + 126, file: 'ding', vol: 0.4, dur: 25},
 ];
+
+// 「もしも人類が眠らなくて良くなったら？」 場面の開始：s0 0 / s1 66 / s2 306 / s3 546 / s4 786 / s5 1026 / s6 1266
+export const SFX_NEMU: {at: number; file: string; vol?: number; dur?: number}[] = [
+  {at: 0, file: 'whoosh', vol: 0.45, dur: 25},
+  {at: 0, file: 'wind', vol: 0.25, dur: 66},
+  {at: 66 + 20, file: 'ding', vol: 0.4, dur: 25},
+  {at: 66 + 124, file: 'pop', vol: 0.3, dur: 10},
+  {at: 306, file: 'wind', vol: 0.3, dur: 240},
+  {at: 546 + 10, file: 'hit', vol: 0.35, dur: 20},
+  {at: 786 + 10, file: 'coins', vol: 0.35, dur: 40},
+  {at: 1026 + 40, file: 'ding', vol: 0.4, dur: 25},
+  {at: 1026 + 70, file: 'glass', vol: 0.3, dur: 30},
+  {at: 1266 + 146, file: 'whoosh', vol: 0.45, dur: 25},
+  {at: 1266 + 152, file: 'pop', vol: 0.4, dur: 10},
+];
