@@ -283,8 +283,8 @@ export const N2: React.FC = () => {
 
 // ---------- 3. 1か月：会議室。新人（副業）が部長より上 ----------
 const CAM_3: CamKey[] = [
-  {f: 0, pos: [-0.4, 3.1, 10.6], look: [0, 1.2, -1], fov: 50},
-  {f: 240, pos: [0.5, 2.9, 9.4], look: [0.1, 1.2, -1], fov: 50, ease: LIN},
+  {f: 0, pos: [-1.3, 3.3, 10.8], look: [-0.1, 1.2, -1], fov: 50},
+  {f: 240, pos: [1.2, 2.8, 8.6], look: [0.2, 1.2, -1], fov: 50, ease: LIN},
 ];
 const SEATS: {x: number; z: number; ry: number; man: number; out: Outfit; long: boolean; star?: boolean}[] = [
   {x: -1.4, z: 0.2, ry: Math.PI / 2, man: 520, out: outfitOf(90), long: false},
@@ -321,13 +321,13 @@ export const N3: React.FC = () => {
               position={[s.x, 0.47 - 0.96, s.z]}
               rotation={[0, s.ry + (s.star ? 0 : glance * (s.x < 0 ? -0.25 : 0.25)), 0]}
               outfit={s.out}
-              p={pose({lHip: [1.5, 0.06], rHip: [1.5, 0.06], lKn: 1.5, rKn: 1.5, lSh: [0.9, 0.1], rSh: [0.9, 0.1], lEl: 1.0, rEl: 1.0, head: s.star ? 0.1 : -0.25 * glance})}
+              p={pose({lHip: [1.5, 0.06], rHip: [1.5, 0.06], lKn: 1.5, rKn: 1.5, lSh: [0.9, 0.1], rSh: [0.9 + 0.15 * Math.sin(f * 0.12 + i), 0.1], lEl: 1.0, rEl: 1.0 + 0.2 * Math.sin(f * 0.1 + i), head: (s.star ? 0.1 : -0.25 * glance) + 0.06 * Math.sin(f * 0.08 + i), spine: 0.04 * Math.sin(f * 0.06 + i)})}
               longHair={s.long}
             />
           </group>
         ))}
         {/* 部長（ホワイトボードの前） */}
-        <Human position={[0, 0, -2.6]} outfit={{shirt: '#f0f0ee', pants: '#2a2e38', skin: '#d6a27f', hair: '#6a6a6a'}} p={pose({rSh: [1.2 - 0.6 * glance, 0.2], rEl: 0.3, lSh: [0.1, 0.1], head: 0.25 * glance, spine: 0.1 * glance})} />
+        <Human position={[0, 0, -2.6]} outfit={{shirt: '#f0f0ee', pants: '#2a2e38', skin: '#d6a27f', hair: '#6a6a6a'}} p={pose({rSh: [1.2 - 0.6 * glance + 0.25 * Math.sin(f * 0.15) * (1 - glance), 0.2], rEl: 0.3, lSh: [0.1, 0.1], head: 0.25 * glance, spine: 0.1 * glance, twist: 0.15 * Math.sin(f * 0.07) * (1 - glance)})} />
       </Stage>
       <Tags keys={CAM_3} tags={tags} />
       <Vignette strength={0.3} />
