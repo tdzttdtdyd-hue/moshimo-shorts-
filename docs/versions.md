@@ -43,3 +43,4 @@
 
 書き出し：`COMP=SunLong OUT=out/sunlong FINAL=sunlong_final node scripts/render.mjs`
 検証：`RES=1920x1080 MIN_SEC=95 MAX_SEC=105 APP=verify/app-sunlong.tsx CHECK=out/sunlong/check node scripts/verify.mjs out/sunlong/sunlong_final.mp4`
+| DigShort | もしも地球の真ん中まで掘り進めたら？ | バージョンA（作り込み版）・冒頭に断面の地球＋タイトル＋フック |
