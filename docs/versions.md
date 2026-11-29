@@ -45,3 +45,4 @@
 検証：`RES=1920x1080 MIN_SEC=95 MAX_SEC=105 APP=verify/app-sunlong.tsx CHECK=out/sunlong/check node scripts/verify.mjs out/sunlong/sunlong_final.mp4`
 | DigShort | もしも地球の真ん中まで掘り進めたら？ | バージョンA（作り込み版）・冒頭に断面の地球＋タイトル＋フック |
 | KaShort | もしも蚊が絶滅したら？ | バージョンA（作り込み版）・冒頭に蚊の大アップ＋タイトル＋フック・オチD |
+| UmiShort | もしも海の水が全部消えたら？ | バージョンA（作り込み版）・冒頭に海が引く絵＋タイトル＋フック・オチB |
