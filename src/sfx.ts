@@ -596,3 +596,23 @@ export const SFX_NEN: {at: number; file: string; vol?: number; dur?: number}[] =
   {at: 1266 + 10, file: 'ding', vol: 0.4, dur: 25},
   {at: 1266 + 216, file: 'glass', vol: 0.3, dur: 30},
 ];
+
+// 「もしも1日の会話に文字数制限がある世界だったら？」 場面の開始：m0 0 / m1 66 / m2 306 / m3 546 / m4 786 / m5 1026 / m6 1266
+export const SFX_MOJI: {at: number; file: string; vol?: number; dur?: number}[] = [
+  {at: 0, file: 'pop', vol: 0.5, dur: 10},
+  {at: 6, file: 'coins', vol: 0.45, dur: 36},
+  {at: 66 + 6, file: 'pop', vol: 0.35, dur: 10},
+  {at: 66 + 44, file: 'pop', vol: 0.35, dur: 10},
+  {at: 66 + 82, file: 'pop', vol: 0.35, dur: 10},
+  {at: 66 + 110, file: 'hit', vol: 0.45, dur: 20},
+  {at: 306 + 8, file: 'pop', vol: 0.4, dur: 10},
+  {at: 306 + 62, file: 'pop', vol: 0.4, dur: 10},
+  {at: 306 + 116, file: 'pop', vol: 0.4, dur: 10},
+  {at: 306 + 160, file: 'hit', vol: 0.35, dur: 20},
+  {at: 546, file: 'whoosh', vol: 0.3, dur: 25},
+  {at: 786 + 40, file: 'ding', vol: 0.3, dur: 25},
+  {at: 786 + 150, file: 'glass', vol: 0.35, dur: 30},
+  {at: 1026 + 40, file: 'pop', vol: 0.4, dur: 10},
+  {at: 1026 + 72, file: 'coins', vol: 0.35, dur: 40},
+  {at: 1266 + 126, file: 'ding', vol: 0.4, dur: 25},
+];
