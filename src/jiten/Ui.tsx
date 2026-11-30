@@ -47,7 +47,7 @@ export const ChapterCard: React.FC<{title: string; from: number; dur?: number}> 
   const [head, ...rest] = title.split('　');
   return (
     <AbsoluteFill style={{pointerEvents: 'none'}}>
-      <AbsoluteFill style={{background: 'rgba(0,0,0,0.55)', opacity: o}} />
+      <AbsoluteFill style={{background: 'rgba(0,0,0,0.4)', opacity: o}} />
       <div style={{position: 'absolute', left: 0, right: 0, top: 410, textAlign: 'center', opacity: o, transform: `translateY(${(1 - o) * 14}px)`}}>
         <div data-telop="title" style={{display: 'inline-block', fontFamily: SERIF, fontWeight: 600, fontSize: 40, color: '#9fc8ff', letterSpacing: '0.3em'}}>
           {head}

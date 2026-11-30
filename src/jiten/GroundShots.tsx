@@ -403,8 +403,8 @@ export const ForestShot: React.FC<{d: number}> = ({d}) => {
   const f = useCurrentFrame();
   const wither = sm(f / d);
   const keys: CamKey[] = [
-    {f: 0, pos: [0, 3, 18], look: [0, 2.5, 0], fov: 46},
-    {f: d, pos: [2, 2.6, 13], look: [0, 2.5, 0], fov: 46, ease: LIN},
+    {f: 0, pos: [-5, 3.2, 20], look: [0, 2.5, -4], fov: 46},
+    {f: d, pos: [4, 2.6, 11], look: [0, 2.5, -4], fov: 46, ease: LIN},
   ];
   const trees = useMemo(() => {
     const r = mulberry32(17);
@@ -450,18 +450,18 @@ export const FoodChainShot: React.FC<{d: number; steps: number[]}> = ({d, steps}
   ];
   return (
     <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 45%, #1a2a24 0%, #06080a 75%)'}}>
-      {Array.from({length: 60}).map((_, i) => {
+      {Array.from({length: 110}).map((_, i) => {
         const r = mulberry32(i + 1200);
-        const x = (r() * W + f * (0.6 + r())) % W;
+        const x = (r() * W + f * (1.5 + 2 * r())) % W;
         const y = (r() * H - f * (0.3 + r() * 0.5) + H * 10) % H;
-        return <div key={'m' + i} style={{position: 'absolute', left: x, top: y, width: 4 + r() * 5, height: 4 + r() * 5, borderRadius: 6, background: 'rgba(160,220,180,0.35)'}} />;
+        return <div key={'m' + i} style={{position: 'absolute', left: x, top: y, width: 6 + r() * 10, height: 6 + r() * 10, borderRadius: 10, background: `rgba(160,220,180,${0.25 + 0.3 * r()})`}} />;
       })}
-      <AbsoluteFill style={{transform: `scale(${1 + 0.06 * (f / d)})`}}>
+      <AbsoluteFill style={{transform: `scale(${1 + 0.14 * (f / d)}) translateX(${-30 + 60 * (f / d)}px)`}}>
       {nodes.map((n, i) => {
         const show = interpolate(f, [steps[i] ?? 0, (steps[i] ?? 0) + 14], [0, 1], clamp);
         const broken = interpolate(f, [(steps[i] ?? 0) + 30, (steps[i] ?? 0) + 60], [0, 1], clamp);
         const x = 330 + i * 630;
-        const bob = Math.sin(f * 0.05 + i * 2) * 10;
+        const bob = Math.sin(f * 0.06 + i * 2) * 18;
         return (
           <React.Fragment key={i}>
             <div style={{position: 'absolute', left: x - 170, top: 300 + bob, width: 340, height: 340, borderRadius: 170, background: n.c, opacity: show * (1 - broken * 0.45), filter: `grayscale(${broken * 0.8})`, display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `scale(${0.85 + 0.15 * show}) rotate(${broken * (i % 2 ? 4 : -4)}deg)`, boxShadow: '0 10px 40px rgba(0,0,0,0.5)'}}>
@@ -568,6 +568,24 @@ export const BunkerShot: React.FC<{d: number}> = ({d}) => {
 };
 
 // ---------- おだやかな海と夕日 ----------
+const SEA_VS = `varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
+const SEA_FS = `uniform float uT; uniform sampler2D uGrad; varying vec3 vW;
+float wv(vec2 p){ return sin(p.x*0.21 + p.y*0.9 + uT*0.09)*0.5 + sin(p.x*-0.37 + p.y*1.3 + uT*0.13)*0.3 + sin(p.x*0.83 + p.y*2.1 + uT*0.21)*0.2; }
+void main(){
+  float dist = clamp((-vW.z + 100.0) / 400.0, 0.0, 1.0);
+  vec3 base = texture2D(uGrad, vec2(0.5, dist)).rgb;
+  float w = wv(vW.xz);
+  float fade = 1.0 - smoothstep(0.35, 0.8, dist);
+  vec3 col = base * (0.88 + 0.22 * w * fade);
+  // 夕日の光の道：太陽の方向にきらめく
+  float path = exp(-abs(vW.x) / (1.5 + (-vW.z) * 0.07));
+  float glint = pow(max(0.0, w), 6.0);
+  col += vec3(1.0, 0.78, 0.5) * path * (0.18 + glint * 1.6);
+  // 波頭のうすい光
+  col += vec3(0.55, 0.5, 0.75) * pow(max(0.0, w), 10.0) * 0.35 * fade;
+  gl_FragColor = vec4(col, 1.0);
+  #include <colorspace_fragment>
+}`;
 export const CalmSeaShot: React.FC<{d: number}> = ({d}) => {
   const f = useCurrentFrame();
   const keys: CamKey[] = [
@@ -606,6 +624,8 @@ export const CalmSeaShot: React.FC<{d: number}> = ({d}) => {
     t.colorSpace = THREE.SRGBColorSpace;
     return t;
   }, []);
+  const seaMat = useMemo(() => new THREE.ShaderMaterial({vertexShader: SEA_VS, fragmentShader: SEA_FS, uniforms: {uT: {value: 0}, uGrad: {value: sea}}}), [sea]);
+  seaMat.uniforms.uT.value = f;
   return (
     <AbsoluteFill>
       <Stage bg="#2a3a78" shadows={false} width={W} height={H}>
@@ -616,9 +636,8 @@ export const CalmSeaShot: React.FC<{d: number}> = ({d}) => {
         </mesh>
         <hemisphereLight args={['#ffc8a8', '#1a2a4a', 1.0]} />
         <directionalLight position={[0, 6, -40]} intensity={1.4} color="#ffc890" />
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, -100]}>
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, -100]} material={seaMat}>
           <planeGeometry args={[900, 400]} />
-          <meshBasicMaterial map={sea} toneMapped={false} />
         </mesh>
         {/* 夕日 */}
         <mesh position={[0, 7, -190]}>
@@ -639,7 +658,7 @@ export const CalmSeaShot: React.FC<{d: number}> = ({d}) => {
         })}
         {/* 遠くを飛ぶ鳥 */}
         {Array.from({length: 5}).map((_, i) => {
-          const x = -30 + ((f * 0.08 + i * 9) % 60);
+          const x = -30 + ((f * 0.15 + i * 9) % 60);
           const flap = Math.sin(f * 0.35 + i) * 0.6;
           return (
             <group key={'b' + i} position={[x, 14 + (i % 3) * 2, -70 - i * 4]}>
@@ -661,7 +680,7 @@ export const CalmSeaShot: React.FC<{d: number}> = ({d}) => {
 // ---------- 宇宙から見る日の出（地球のふちから太陽が昇る） ----------
 export const SunriseShot: React.FC<{d: number}> = ({d}) => {
   const f = useCurrentFrame();
-  const rise = sm(f / (d * 0.7));
+  const rise = 1 - Math.pow(1 - Math.min(1, f / (d * 0.75)), 2);
   const keys: CamKey[] = [
     {f: 0, pos: [-0.25, 0.95, 2.2], look: [0, 0.7, -2], fov: 44},
     {f: d, pos: [0.3, 1.02, 1.6], look: [0, 0.75, -2], fov: 44, ease: LIN},
