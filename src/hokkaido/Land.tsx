@@ -120,7 +120,7 @@ export const HillsShot: React.FC<{d: number; mode?: 'dawn' | 'day' | 'gold' | 's
   const f = useCurrentFrame();
   const keys: CamKey[] = [
     {f: 0, pos: [-14, 9, 40], look: [0, 4, -20], fov: 44},
-    {f: d, pos: [10, 7.5, 30], look: [2, 4, -22], fov: 44, ease: LIN},
+    mode === 'dawn' ? {f: d, pos: [10, 7.5, 30], look: [2, 4, -22], fov: 44, ease: LIN} : {f: d, pos: [12, 7, 26], look: [2, 4, -22], fov: 38, ease: LIN},
   ];
   const dawn = mode === 'dawn';
   const snow = mode === 'snow' || mode === 'blizzard';
@@ -304,7 +304,7 @@ export const FoodTableShot: React.FC<{d: number; grey?: number}> = ({d, grey = 0
   const f = useCurrentFrame();
   const keys: CamKey[] = [
     {f: 0, pos: [0, 2.4, 3.6], look: [0, 0.75, 0], fov: 42},
-    {f: d, pos: [0.9, 2.1, 3.0], look: [0, 0.75, 0], fov: 42, ease: LIN},
+    {f: d, pos: [1.5, 1.8, 2.5], look: [0, 0.75, 0], fov: 36, ease: LIN},
   ];
   const g = (c: string) => '#' + col(c, '#8a8a8a', grey * 0.85).getHexString();
   return (
@@ -379,8 +379,8 @@ const GOODS: Record<string, string[]> = {
 export const ShelfShot: React.FC<{d: number; kind?: keyof typeof GOODS; empty?: [number, number]}> = ({d, kind = 'mix', empty = [0.15, 0.85]}) => {
   const f = useCurrentFrame();
   const keys: CamKey[] = [
-    {f: 0, pos: [-1.6, 1.5, 4.6], look: [0.4, 1.1, 0], fov: 46},
-    {f: d, pos: [1.2, 1.4, 4.0], look: [0, 1.1, 0], fov: 46, ease: LIN},
+    {f: 0, pos: [-2.6, 1.6, 5.0], look: [0.4, 1.1, 0], fov: 46},
+    {f: d, pos: [2.2, 1.35, 3.6], look: [0, 1.1, 0], fov: 40, ease: LIN},
   ];
   const items = useMemo(() => {
     const r = mulberry32(kind.length * 7 + 3);

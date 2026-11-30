@@ -179,7 +179,7 @@ export const BaseShot: React.FC<{d: number; vanishAt?: number}> = ({d, vanishAt}
   const f = useCurrentFrame();
   const keys: CamKey[] = [
     {f: 0, pos: [-16, 7, 22], look: [0, 2, -4], fov: 44},
-    {f: d, pos: [-8, 6, 19], look: [2, 2, -4], fov: 44, ease: LIN},
+    {f: d, pos: [-3, 5.2, 16], look: [2, 2, -4], fov: 38, ease: LIN},
   ];
   const g = (t: number) => (vanishAt === undefined ? 0 : sm((f - vanishAt - t * spanV) / 18));
   const radarRot = f * 0.03;
@@ -335,7 +335,7 @@ export const TunnelShot: React.FC<{d: number}> = ({d}) => {
   const f = useCurrentFrame();
   const keys: CamKey[] = [
     {f: 0, pos: [0.8, 2.2, 8], look: [0, 2, -30], fov: 50},
-    {f: d, pos: [0.4, 2.0, 2], look: [0, 1.8, -30], fov: 50, ease: LIN},
+    {f: d, pos: [0.3, 1.9, -2], look: [0, 1.8, -30], fov: 42, ease: LIN},
   ];
   const warn = 0.5 + 0.5 * Math.sin(f * 0.25);
   return (
@@ -396,7 +396,7 @@ export const AirportShot: React.FC<{d: number}> = ({d}) => {
   const f = useCurrentFrame();
   const keys: CamKey[] = [
     {f: 0, pos: [-20, 6, 26], look: [0, 3, 0], fov: 44},
-    {f: d, pos: [-12, 5, 22], look: [2, 3, 0], fov: 44, ease: LIN},
+    {f: d, pos: [-5, 4.5, 18], look: [2, 3, 0], fov: 38, ease: LIN},
   ];
   const Plane: React.FC<{p: V3; ry: number}> = ({p, ry}) => (
     <group position={p} rotation={[0, ry, 0]}>
@@ -454,8 +454,8 @@ export const AirportShot: React.FC<{d: number}> = ({d}) => {
 export const NightStreetShot: React.FC<{d: number}> = ({d}) => {
   const f = useCurrentFrame();
   const keys: CamKey[] = [
-    {f: 0, pos: [-6, 3.2, 22], look: [0, 2.4, -2], fov: 44},
-    {f: d, pos: [2, 2.8, 18], look: [0, 2.4, -2], fov: 44, ease: LIN},
+    {f: 0, pos: [-9, 3.4, 24], look: [0, 2.4, -2], fov: 44},
+    {f: d, pos: [5, 2.7, 15], look: [0, 2.4, -2], fov: 40, ease: LIN},
   ];
   const houses = useMemo(() => {
     const r = mulberry32(3);
