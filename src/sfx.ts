@@ -669,3 +669,24 @@ export const SFX_DANI: {at: number; file: string; vol?: number; dur?: number}[] 
   {at: 1386 + 106, file: 'rumble', vol: 0.5, dur: 70},
   {at: 1386 + 122, file: 'hit', vol: 0.4, dur: 20},
 ];
+
+// 「もしもスズメバチが地球上から消えたら？」 場面の開始：s0 0 / s1 66 / s2 276 / s3 486 / s4 726 / s5 966 / s6 1176
+export const SFX_SUZU: {at: number; file: string; vol?: number; dur?: number}[] = [
+  {at: 0, file: 'buzz', vol: 0.55, dur: 46},
+  {at: 4, file: 'hit', vol: 0.25, dur: 8},
+  {at: 18, file: 'hit', vol: 0.25, dur: 8},
+  {at: 32, file: 'hit', vol: 0.25, dur: 8},
+  {at: 46, file: 'glass', vol: 0.35, dur: 30},
+  {at: 56, file: 'whoosh', vol: 0.4, dur: 25},
+  {at: 66, file: 'buzz', vol: 0.45, dur: 100},
+  {at: 66 + 100, file: 'whoosh', vol: 0.45, dur: 25},
+  {at: 66 + 104, file: 'glass', vol: 0.3, dur: 30},
+  {at: 276, file: 'wind', vol: 0.2, dur: 210},
+  {at: 486 + 122, file: 'ding', vol: 0.4, dur: 25},
+  {at: 726 + 110, file: 'pop', vol: 0.35, dur: 10},
+  {at: 726 + 150, file: 'pop', vol: 0.35, dur: 10},
+  {at: 726 + 190, file: 'pop', vol: 0.35, dur: 10},
+  {at: 966, file: 'wind', vol: 0.2, dur: 210},
+  {at: 1176 + 116, file: 'whoosh', vol: 0.45, dur: 25},
+  {at: 1176 + 124, file: 'hit', vol: 0.4, dur: 20},
+];
