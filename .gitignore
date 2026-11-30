@@ -30,3 +30,6 @@ out/*/raw.mp4
 out/jiten/check/
 out/jiten/*.mp4
 out/jiten/*.wav
+out/hokkaido/check/
+out/hokkaido/*.wav
+out/hokkaido/video_noaudio.mp4
