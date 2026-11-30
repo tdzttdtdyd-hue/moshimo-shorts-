@@ -30,6 +30,8 @@ import {RefVideo} from './ref/RefVideo';
 import {NenVideo} from './nen/NenVideo';
 import {MojiVideo} from './moji/MojiVideo';
 import {NemuVideo} from './nemu/NemuVideo';
+import {JitenTest} from './jiten/Test';
+import {JitenVideo, JITEN_TOTAL} from './jiten/JitenVideo';
 import {TOTAL_FRAMES as NEMU_FRAMES} from './nemu/script';
 import {TOTAL_FRAMES as MOJI_FRAMES} from './moji/script';
 import {TOTAL_FRAMES as NEN_FRAMES} from './nen/script';
@@ -88,6 +90,8 @@ export const Root: React.FC = () => (
     <Composition id="NenShort" component={NenVideo} durationInFrames={NEN_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{withSfx: true, withBgm: true}} />
     <Composition id="MojiShort" component={MojiVideo} durationInFrames={MOJI_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{withSfx: true, withBgm: true}} />
     <Composition id="NemuShort" component={NemuVideo} durationInFrames={NEMU_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{withSfx: true, withBgm: true}} />
+    <Composition id="JitenLong" component={JitenVideo} durationInFrames={JITEN_TOTAL} fps={FPS} width={1920} height={1080} defaultProps={{withSfx: true, withBgm: true}} />
+    <Composition id="JitenTest" component={JitenTest} durationInFrames={60} fps={FPS} width={1920} height={1080} />
     <Composition id="BhTest" component={BhTest} durationInFrames={90} fps={FPS} width={WIDTH} height={HEIGHT} />
     <Composition id="BhMapTest" component={BhMapTest} durationInFrames={60} fps={FPS} width={WIDTH} height={HEIGHT} />
     <Composition id="SunLong" component={SunLongVideo} durationInFrames={TOTAL_L} fps={FPS} width={LW} height={LH} defaultProps={{withSfx: true, withBgm: true}} />
