@@ -49,11 +49,11 @@ export const ChapterCard: React.FC<{title: string; from: number; dur?: number}> 
     <AbsoluteFill style={{pointerEvents: 'none'}}>
       <AbsoluteFill style={{background: 'rgba(0,0,0,0.55)', opacity: o}} />
       <div style={{position: 'absolute', left: 0, right: 0, top: 410, textAlign: 'center', opacity: o, transform: `translateY(${(1 - o) * 14}px)`}}>
-        <div data-telop="title" style={{fontFamily: SERIF, fontWeight: 600, fontSize: 40, color: '#9fc8ff', letterSpacing: '0.3em'}}>
+        <div data-telop="title" style={{display: 'inline-block', fontFamily: SERIF, fontWeight: 600, fontSize: 40, color: '#9fc8ff', letterSpacing: '0.3em'}}>
           {head}
         </div>
         <div style={{width: interpolate(t, [6, 30], [0, 640], clamp), height: 2, background: 'rgba(255,255,255,0.7)', margin: '22px auto'}} />
-        <div data-telop="title" style={{fontFamily: SERIF, fontWeight: 700, fontSize: 78, color: '#ffffff', letterSpacing: '0.06em', textShadow: '0 4px 20px rgba(0,0,0,0.6)'}}>
+        <div data-telop="title" style={{display: 'inline-block', fontFamily: SERIF, fontWeight: 700, fontSize: 78, color: '#ffffff', letterSpacing: '0.06em', textShadow: '0 4px 20px rgba(0,0,0,0.6)'}}>
           {rest.join('　')}
         </div>
       </div>
@@ -68,7 +68,7 @@ export const TitleCard: React.FC<{from: number; to: number}> = ({from, to}) => {
   const o = interpolate(f, [from, from + 20, to - 20, to], [0, 1, 1, 0], clamp);
   return (
     <div style={{position: 'absolute', left: 0, right: 0, top: 120, textAlign: 'center', opacity: o, pointerEvents: 'none'}}>
-      <div data-telop="title" style={{fontFamily: SERIF, fontWeight: 700, fontSize: 92, color: '#ffffff', letterSpacing: '0.08em', textShadow: '0 4px 26px rgba(0,0,0,0.7)'}}>
+      <div data-telop="title" style={{display: 'inline-block', fontFamily: SERIF, fontWeight: 700, fontSize: 92, color: '#ffffff', letterSpacing: '0.08em', textShadow: '0 4px 26px rgba(0,0,0,0.7)'}}>
         もしも<span style={{color: '#9fc8ff'}}>地球の自転</span>が
         <br />
         突然止まったら？

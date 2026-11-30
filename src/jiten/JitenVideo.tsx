@@ -34,7 +34,7 @@ const SHOTS: Shot[] = [
   {from: CH.c1.start + CARD, to: L('c1', 2), render: (d) => <StopShot d={d} stopAt={140} />},
   {from: L('c1', 2), to: L('c1', 3), render: (d) => <StopShot d={d} stopAt={-60} />},
   {from: L('c1', 3), to: L('c1', 5), render: (d) => <CarShot d={d} />},
-  {from: L('c1', 5), to: L('c1', 6), render: (d) => <EarthShot d={d} keys={push([0, 0.4, 3.4], [0, 0.35, 3.0])} look={() => ({sun: [1, 0.25, 0.8], spin: STOPPED_SPIN})} />},
+  {from: L('c1', 5), to: L('c1', 6), render: (d) => <EarthShot d={d} keys={push([-0.4, 0.4, 3.4], [0.3, 0.35, 3.0])} look={(f) => ({sun: [1, 0.25, 0.8], spin: STOPPED_SPIN, cloudShift: -f * 0.0006})} />},
   {from: L('c1', 6), to: L('c1', 7), render: (d) => <SpeedShot d={d} mode="equator" />},
   {from: L('c1', 7), to: L('c1', 8), render: (d) => <StopShot d={d} stopAt={-60} />},
   {from: L('c1', 8), to: L('c1', 9), render: (d) => <SpeedShot d={d} mode="japan" />},
@@ -44,7 +44,7 @@ const SHOTS: Shot[] = [
   {
     from: L('c1', 12),
     to: CH.c2.start + CARD,
-    render: (d) => <EarthShot d={d} keys={push([0, 0.3, 3.2], [0, 0.4, 3.8])} look={() => ({sun: [1, 0.25, 0.8], spin: STOPPED_SPIN})} overlay={(f) => <Note text="※ 仮定にもとづくシミュレーションです" k={interpolate(f, [10, 24], [0, 1], clamp)} />} />,
+    render: (d) => <EarthShot d={d} keys={push([-0.6, 0.3, 3.2], [0.6, 0.45, 3.9])} look={(f) => ({sun: [1, 0.25, 0.8], spin: STOPPED_SPIN, cloudShift: -f * 0.0007})} overlay={(f) => <Note text="※ 仮定にもとづくシミュレーションです" k={interpolate(f, [10, 24], [0, 1], clamp)} />} />,
   },
   // ---------- 第2章 ----------
   {from: CH.c2.start + CARD, to: L('c2', 4), render: (d) => <EarthShot d={d} keys={push([-0.3, 0.2, 3.4], [-0.1, 0.15, 2.9])} look={(f) => ({sun: [-0.2, 0.3, 1], spin: 1.6, cloudShift: -f * 0.0008})} />},
@@ -69,12 +69,12 @@ const SHOTS: Shot[] = [
   {from: L('c4', 9), to: L('c4', 10), render: (d) => <EarthShot d={d} keys={push([0, 0.2, 3.3], [0.2, 0.25, 2.8])} look={(f) => ({sun: [1, 0.1, 0.25], spin: 3.0, ring: Math.min(1, f / 30), heat: 0.6, ice: 0.8})} />},
   {from: L('c4', 10), to: CH.c5.start + CARD, render: (d) => <BunkerShot d={d} />},
   // ---------- 第5章 ----------
-  {from: CH.c5.start + CARD, to: L('c5', 4), render: (d) => <EarthShot d={d} keys={push([0, 0.3, 3.6], [0.1, 0.3, 3.0])} look={(f, dd) => ({sun: [1, 0.15, 0.2], spin: 3.0, heat: Math.min(1, f / (dd * 0.5)), ice: Math.min(1, f / (dd * 0.5))})} />},
+  {from: CH.c5.start + CARD, to: L('c5', 4), render: (d) => <EarthShot d={d} keys={push([-0.7, 0.35, 3.7], [0.5, 0.25, 2.9])} look={(f, dd) => ({sun: [1, 0.15, 0.2], spin: 3.0, cloudShift: -f * 0.0006, heat: Math.min(1, f / (dd * 0.5)), ice: Math.min(1, f / (dd * 0.5))})} />},
   {from: L('c5', 4), to: L('c5', 6), render: (d) => <OblateShotWithNote d={d} from={0.14} to={0.0} />},
   {from: L('c5', 6), to: L('c5', 8), render: (d) => <OrbitShot d={d} />},
   {from: L('c5', 8), to: CH.ed.start + CARD, render: (d) => <CoreShot d={d} />},
   // ---------- エンディング ----------
-  {from: CH.ed.start + CARD, to: L('ed', 1), render: (d) => <EarthShot d={d} keys={push([0, 0.4, 3.8], [0, 0.4, 3.2])} look={() => ({sun: [1, 0.25, 0.8], spin: STOPPED_SPIN})} />},
+  {from: CH.ed.start + CARD, to: L('ed', 1), render: (d) => <EarthShot d={d} keys={push([-0.5, 0.4, 3.8], [0.4, 0.4, 3.1])} look={(f) => ({sun: [1, 0.25, 0.8], spin: STOPPED_SPIN, cloudShift: -f * 0.0006})} />},
   {from: L('ed', 1), to: L('ed', 2), render: (d) => <WindCityShot d={d} />},
   {from: L('ed', 2), to: L('ed', 3), render: (d) => <HotColdShot d={d} />},
   {from: L('ed', 3), to: L('ed', 4), render: (d) => <EarthShot d={d} keys={push([0.3, 0.3, 3.0], [0, 0.4, 3.4])} look={(f) => ({sun: [1, 0.25, 0.8], spin: 2.0 + f * 0.0015})} />},

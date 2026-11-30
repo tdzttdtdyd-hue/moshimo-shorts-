@@ -202,7 +202,9 @@ export const WindCityShot: React.FC<{d: number; calm?: boolean}> = ({d, calm = f
 
 // ---------- 沿岸を襲う大量の水 ----------
 const WATER_VS = `uniform float uT; varying float vH; void main(){ vec3 p = position; float h = sin(p.x*0.15 + uT*0.12)*0.4 + sin(p.z*0.21 - uT*0.1)*0.35; p.y += h; vH = h; gl_Position = projectionMatrix*modelViewMatrix*vec4(p,1.0); }`;
-const WATER_FS = `uniform vec3 uC; varying float vH; void main(){ vec3 c = uC * (0.85 + vH*0.25); c += vec3(0.8,0.85,0.9)*smoothstep(0.55,0.8,vH)*0.5; gl_FragColor = vec4(c, 0.95); #include <colorspace_fragment> }`;
+const WATER_FS = `uniform vec3 uC; varying float vH; void main(){ vec3 c = uC * (0.85 + vH*0.25); c += vec3(0.8,0.85,0.9)*smoothstep(0.55,0.8,vH)*0.5; gl_FragColor = vec4(c, 0.95);
+#include <colorspace_fragment>
+}`;
 const Water: React.FC<{f: number; level: number; color?: string; size?: [number, number]; pos?: V3}> = ({f, level, color = '#3a5a6a', size = [400, 400], pos = [0, 0, 0]}) => {
   const mat = useMemo(() => new THREE.ShaderMaterial({vertexShader: WATER_VS, fragmentShader: WATER_FS, uniforms: {uT: {value: 0}, uC: {value: new THREE.Color(color)}}, transparent: true}), [color]);
   mat.uniforms.uT.value = f;
@@ -276,31 +278,83 @@ export const SurgeShot: React.FC<{d: number}> = ({d}) => {
   );
 };
 
+// 枯れ木：葉のない幹と枝
+const DeadTree: React.FC<{p: V3; s?: number; rot?: number; c?: string}> = ({p, s = 1, rot = 0, c = '#5a4430'}) => (
+  <group position={p} scale={s} rotation={[0, rot, 0]}>
+    <mesh position={[0, 1.1, 0]}>
+      <cylinderGeometry args={[0.07, 0.15, 2.2, 6]} />
+      <meshStandardMaterial color={c} roughness={1} />
+    </mesh>
+    {[[0.5, 1.5, 0.7], [-0.6, 1.9, -0.8], [0.3, 2.2, 0.4], [-0.25, 1.2, -1.0]].map(([z, y, r], i) => (
+      <mesh key={i} position={[Math.sin(r) * 0.35, y + 0.25, z * 0.2]} rotation={[z * 0.6, 0, r]}>
+        <cylinderGeometry args={[0.025, 0.06, 0.9, 5]} />
+        <meshStandardMaterial color={c} roughness={1} />
+      </mesh>
+    ))}
+  </group>
+);
+// 雪におおわれた木
+const SnowTree: React.FC<{p: V3; s?: number}> = ({p, s = 1}) => (
+  <group position={p} scale={s}>
+    <mesh position={[0, 0.5, 0]}>
+      <cylinderGeometry args={[0.08, 0.12, 1, 6]} />
+      <meshStandardMaterial color="#3a3a44" roughness={1} />
+    </mesh>
+    {[0, 1, 2].map((k) => (
+      <mesh key={k} position={[0, 1.2 + k * 0.7, 0]} scale={1 - k * 0.25}>
+        <coneGeometry args={[0.9, 1.3, 8]} />
+        <meshStandardMaterial color={k % 2 ? '#e8f0fa' : '#d0dcea'} roughness={0.9} flatShading />
+      </mesh>
+    ))}
+  </group>
+);
+const SCENE_TREES = (() => {
+  const r = mulberry32(44);
+  return Array.from({length: 26}).map(() => ({x: -26 + r() * 52, z: -6 - r() * 40, s: 0.8 + r() * 0.8, rot: r() * 6}));
+})();
+// 漂う粒（昼は砂ぼこり、夜は雪）
+const Drift: React.FC<{f: number; n: number; snow?: boolean; seed?: number; area?: number}> = ({f, n, snow = false, seed = 300, area = 30}) => (
+  <>
+    {Array.from({length: n}).map((_, i) => {
+      const r = mulberry32(i + seed);
+      const x0 = (r() - 0.5) * area, z = 6 - r() * 26, h = 8;
+      const sp = 0.6 + r() * 0.6;
+      const x = snow ? x0 + Math.sin(f * 0.03 + i) * 0.6 : ((x0 + f * 0.05 * sp + area * 10) % area) - area / 2;
+      const y = snow ? h - ((r() * h + f * 0.03 * sp) % h) : 0.3 + r() * 3 + Math.sin(f * 0.04 + i) * 0.3;
+      return (
+        <mesh key={i} position={[x, y, z]}>
+          <sphereGeometry args={[snow ? 0.045 : 0.03, 5, 4]} />
+          <meshBasicMaterial color={snow ? '#f4f8ff' : '#fff0d0'} transparent opacity={snow ? 0.9 : 0.55} />
+        </mesh>
+      );
+    })}
+  </>
+);
+
 // ---------- 沈まない太陽／明けない夜（地上の早回し） ----------
 export const LongDayShot: React.FC<{d: number; night?: boolean}> = ({d, night = false}) => {
   const f = useCurrentFrame();
   const a = interpolate(f, [0, d], night ? [0.2, 0.6] : [-0.9, 0.9]);
   const sun: V3 = night ? [Math.sin(a), -0.6, -Math.cos(a)] : [Math.sin(a), 0.22, -Math.cos(a)];
   const keys: CamKey[] = [
-    {f: 0, pos: [0, 2.2, 14], look: [0, 3.2, 0], fov: 50},
-    {f: d, pos: [1.6, 2.0, 11.5], look: [0, 3.2, 0], fov: 50, ease: LIN},
+    {f: 0, pos: [-5, 2.4, 15], look: [0, 2.6, -4], fov: 50},
+    {f: d, pos: [4, 2.0, 10.5], look: [0, 2.6, -4], fov: 50, ease: LIN},
   ];
-  const months = Math.min(6, 1 + Math.floor((f / d) * 6));
+  const k = f / d;
+  const months = Math.min(6, 1 + Math.floor(k * 6));
   return (
     <AbsoluteFill>
       <Stage bg={night ? '#04060e' : '#e8c890'} shadows={false} fog={[night ? '#0a1020' : '#e8d0a8', 40, 220]} width={W} height={H}>
         <CameraRig keys={keys} />
         {night ? <Stars radius={280} count={2500} /> : <SkyDome top="#3a7ad0" horizon="#ffe0b0" sunDir={sun} sunColor="#fff0c8" sunPower={18} radius={300} />}
-        <hemisphereLight args={[night ? '#3a4a7a' : '#fff0d8', night ? '#0a0a10' : '#8a6a40', night ? 0.35 : 1.1]} />
-        <directionalLight position={night ? [10, 30, 10] : [sun[0] * 80, sun[1] * 80 + 5, sun[2] * 80]} intensity={night ? 0.4 : 2.4} color={night ? '#8aa0ff' : '#fff0d0'} />
-        <ambientLight intensity={night ? 0.08 : 0.25} />
-        <Ground color={night ? '#c8d4e0' : '#a88a58'} amp={1.4} seed={7} />
-        {/* 1本の木：昼は影がゆっくり回り、夜は霜で白くなる */}
-        <Tree p={[-3, 0, -2]} s={1.3} leaf={night ? '#b8c8d8' : mix('#5a7a3a', '#8a7a3a', f / d)} leafK={night ? 0.6 : 1 - 0.3 * (f / d)} />
-        <mesh rotation={[-Math.PI / 2, 0, Math.atan2(sun[0], -sun[2])]} position={[-3 - sun[0] * 3, 0.03, -2 - sun[2] * 3]} visible={!night}>
-          <planeGeometry args={[1.2, 6]} />
-          <meshBasicMaterial color="#000" transparent opacity={0.25} />
-        </mesh>
+        <hemisphereLight args={[night ? '#5a6a9a' : '#fff0d8', night ? '#141420' : '#8a6a40', night ? 0.6 : 1.1]} />
+        <directionalLight position={night ? [10, 30, 10] : [sun[0] * 80, sun[1] * 80 + 5, sun[2] * 80]} intensity={night ? 0.5 : 2.4} color={night ? '#8aa0ff' : '#fff0d0'} />
+        <ambientLight intensity={night ? 0.12 : 0.25} />
+        <Ground color={night ? '#c8d4e0' : mix('#9a8a50', '#b08a58', k)} amp={1.4} seed={7} />
+        {SCENE_TREES.map((t, i) =>
+          night ? <SnowTree key={i} p={[t.x, 0, t.z]} s={t.s} /> : <Tree key={i} p={[t.x, 0, t.z]} s={t.s} leaf={mix('#5a7a3a', '#8a6a30', k * 1.3 - (i % 4) * 0.1)} leafK={1 - 0.5 * k} />,
+        )}
+        <Drift f={f} n={night ? 260 : 120} snow={night} />
       </Stage>
       <Note text={night ? `夜が続いて ${months}か月` : `昼が続いて ${months}か月`} k={interpolate(f, [8, 20], [0, 1], clamp)} />
       <Vignette strength={night ? 0.5 : 0.3} />
@@ -312,8 +366,8 @@ export const LongDayShot: React.FC<{d: number; night?: boolean}> = ({d, night = 
 export const HotColdShot: React.FC<{d: number}> = ({d}) => {
   const f = useCurrentFrame();
   const keys: CamKey[] = [
-    {f: 0, pos: [0, 2.0, 12], look: [0, 2.4, 0], fov: 50},
-    {f: d, pos: [0.8, 1.8, 9.5], look: [0, 2.4, 0], fov: 50, ease: LIN},
+    {f: 0, pos: [-3, 2.2, 14], look: [0, 2.2, -4], fov: 50},
+    {f: d, pos: [2.5, 1.8, 9], look: [0, 2.2, -4], fov: 50, ease: LIN},
   ];
   const half = (hot: boolean) => (
     <Stage bg={hot ? '#f0c080' : '#06080f'} shadows={false} fog={[hot ? '#f0c890' : '#0a1020', 30, 200]} width={960} height={H}>
@@ -322,14 +376,8 @@ export const HotColdShot: React.FC<{d: number}> = ({d}) => {
       <hemisphereLight args={[hot ? '#fff0d8' : '#6a7aaa', hot ? '#a07040' : '#1a1a2a', hot ? 1.2 : 0.9]} />
       <directionalLight position={hot ? [10, 40, -20] : [10, 30, 10]} intensity={hot ? 2.6 : 0.4} color={hot ? '#fff0c8' : '#9ab0ff'} />
       <Ground color={hot ? '#c89a5a' : '#d8e4f0'} amp={1.6} seed={hot ? 8 : 9} />
-      {hot
-        ? Array.from({length: 10}).map((_, i) => <Tree key={i} p={[-8 + i * 2, 0, -6 - (i % 3) * 3]} s={0.8} leaf="#7a6a3a" leafK={0.25} />)
-        : Array.from({length: 10}).map((_, i) => (
-            <mesh key={i} position={[-8 + i * 2, 0.6, -6 - (i % 3) * 3]} scale={[0.8, 1.2 + (i % 3) * 0.4, 0.8]}>
-              <coneGeometry args={[0.6, 1.6, 6]} />
-              <meshStandardMaterial color="#e8f2ff" roughness={0.2} flatShading />
-            </mesh>
-          ))}
+      {SCENE_TREES.map((t, i) => (hot ? <DeadTree key={i} p={[t.x, 0, t.z]} s={t.s * 1.1} rot={t.rot} /> : <SnowTree key={i} p={[t.x, 0, t.z]} s={t.s} />))}
+      <Drift f={f} n={hot ? 140 : 240} snow={!hot} seed={hot ? 500 : 700} />
       {!hot && (
         <mesh position={[0, 30, -120]} rotation={[0, 0, 0.1 * Math.sin(f * 0.01)]}>
           <planeGeometry args={[220, 30]} />
@@ -362,10 +410,10 @@ export const ForestShot: React.FC<{d: number}> = ({d}) => {
     const r = mulberry32(17);
     return Array.from({length: 70}).map(() => ({x: -24 + r() * 48, z: -2 - r() * 30, s: 0.8 + r() * 0.7, d: r()}));
   }, []);
-  const light = 1 - wither * 0.75;
+  const light = 1 - wither * 0.6;
   return (
     <AbsoluteFill>
-      <Stage bg={mix('#9ab8d0', '#14161e', wither)} shadows={false} fog={[mix('#b8c8d0', '#14161e', wither), 20, 90]} width={W} height={H}>
+      <Stage bg={mix('#9ab8d0', '#2a3240', wither)} shadows={false} fog={[mix('#b8c8d0', '#2a3240', wither), 20, 90]} width={W} height={H}>
         <CameraRig keys={keys} />
         <hemisphereLight args={[mix('#e8f0ff', '#2a3040', wither), '#3a3020', 1.0 * light + 0.2]} />
         <directionalLight position={[10, 30, 10]} intensity={1.8 * light} />
@@ -402,13 +450,21 @@ export const FoodChainShot: React.FC<{d: number; steps: number[]}> = ({d, steps}
   ];
   return (
     <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 45%, #1a2a24 0%, #06080a 75%)'}}>
+      {Array.from({length: 60}).map((_, i) => {
+        const r = mulberry32(i + 1200);
+        const x = (r() * W + f * (0.6 + r())) % W;
+        const y = (r() * H - f * (0.3 + r() * 0.5) + H * 10) % H;
+        return <div key={'m' + i} style={{position: 'absolute', left: x, top: y, width: 4 + r() * 5, height: 4 + r() * 5, borderRadius: 6, background: 'rgba(160,220,180,0.35)'}} />;
+      })}
+      <AbsoluteFill style={{transform: `scale(${1 + 0.06 * (f / d)})`}}>
       {nodes.map((n, i) => {
         const show = interpolate(f, [steps[i] ?? 0, (steps[i] ?? 0) + 14], [0, 1], clamp);
         const broken = interpolate(f, [(steps[i] ?? 0) + 30, (steps[i] ?? 0) + 60], [0, 1], clamp);
         const x = 330 + i * 630;
+        const bob = Math.sin(f * 0.05 + i * 2) * 10;
         return (
           <React.Fragment key={i}>
-            <div style={{position: 'absolute', left: x - 170, top: 300, width: 340, height: 340, borderRadius: 170, background: n.c, opacity: show * (1 - broken * 0.45), filter: `grayscale(${broken * 0.8})`, display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `scale(${0.85 + 0.15 * show}) rotate(${broken * (i % 2 ? 4 : -4)}deg)`, boxShadow: '0 10px 40px rgba(0,0,0,0.5)'}}>
+            <div style={{position: 'absolute', left: x - 170, top: 300 + bob, width: 340, height: 340, borderRadius: 170, background: n.c, opacity: show * (1 - broken * 0.45), filter: `grayscale(${broken * 0.8})`, display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `scale(${0.85 + 0.15 * show}) rotate(${broken * (i % 2 ? 4 : -4)}deg)`, boxShadow: '0 10px 40px rgba(0,0,0,0.5)'}}>
               <span style={{fontFamily: SANS, fontWeight: 900, fontSize: 56, color: '#fff', textShadow: '0 3px 10px rgba(0,0,0,0.6)', position: 'relative', zIndex: 2}}>{n.label}</span>
             </div>
             <div style={{position: 'absolute', left: x - 200, top: 670, width: 400, textAlign: 'center', fontFamily: SANS, fontWeight: 700, fontSize: 34, color: '#ff8a6a', opacity: broken}}>{n.sub}</div>
@@ -422,8 +478,8 @@ export const FoodChainShot: React.FC<{d: number; steps: number[]}> = ({d, steps}
           </React.Fragment>
         );
       })}
+      </AbsoluteFill>
       <div style={{position: 'absolute', left: 0, right: 0, top: 160, textAlign: 'center', fontFamily: SANS, fontWeight: 900, fontSize: 50, color: '#fff', opacity: interpolate(f, [4, 18], [0, 1], clamp)}}>食物連鎖</div>
-      {void d}
     </AbsoluteFill>
   );
 };
@@ -515,8 +571,8 @@ export const BunkerShot: React.FC<{d: number}> = ({d}) => {
 export const CalmSeaShot: React.FC<{d: number}> = ({d}) => {
   const f = useCurrentFrame();
   const keys: CamKey[] = [
-    {f: 0, pos: [0, 3.2, 20], look: [0, 4.5, -60], fov: 46},
-    {f: d, pos: [1.5, 2.8, 14], look: [0, 4.2, -60], fov: 46, ease: LIN},
+    {f: 0, pos: [-3, 3.4, 24], look: [0, 4.5, -60], fov: 46},
+    {f: d, pos: [3, 2.6, 10], look: [0, 4.2, -60], fov: 46, ease: LIN},
   ];
   const sea = useMemo(() => {
     const c = document.createElement('canvas');
@@ -573,7 +629,7 @@ export const CalmSeaShot: React.FC<{d: number}> = ({d}) => {
         {/* 太陽の光の道 */}
         {Array.from({length: 70}).map((_, i) => {
           const r = mulberry32(i + 900);
-          const z = -8 - r() * 170;
+          const z = -8 - ((r() * 170 + 500 - f * 0.35) % 170);
           return (
             <mesh key={i} rotation={[-Math.PI / 2, 0, 0]} position={[(r() - 0.5) * (2 + (-z) * 0.06), 0.5, z]}>
               <planeGeometry args={[1.2 + r() * 3, 0.18]} />
@@ -607,8 +663,8 @@ export const SunriseShot: React.FC<{d: number}> = ({d}) => {
   const f = useCurrentFrame();
   const rise = sm(f / (d * 0.7));
   const keys: CamKey[] = [
-    {f: 0, pos: [0, 0.95, 1.9], look: [0, 0.7, -2], fov: 44},
-    {f: d, pos: [0.15, 1.0, 1.75], look: [0, 0.75, -2], fov: 44, ease: LIN},
+    {f: 0, pos: [-0.25, 0.95, 2.2], look: [0, 0.7, -2], fov: 44},
+    {f: d, pos: [0.3, 1.02, 1.6], look: [0, 0.75, -2], fov: 44, ease: LIN},
   ];
   // 太陽は地球の向こう側から、ふちの上へ
   const sunPos: V3 = [0.0, 0.82 + rise * 0.28, -6];
@@ -617,7 +673,7 @@ export const SunriseShot: React.FC<{d: number}> = ({d}) => {
       <Stage bg="#000" shadows={false} width={W} height={H}>
         <CameraRig keys={keys} />
         <Stars radius={280} count={2200} />
-        <RealEarth sun={[0, 0.2 + rise * 0.3, -1]} spin={2.3 + f * 0.0005} nightK={1.2} />
+        <RealEarth sun={[0, 0.2 + rise * 0.3, -1]} spin={2.3 + f * 0.002} nightK={1.2} />
         <Glow p={sunPos} size={2.2 + rise * 1.2} opacity={0.5 + rise * 0.5} color="#fff0c8" />
         <Glow p={sunPos} size={0.4} opacity={0.6 + rise * 0.4} color="#ffffff" />
       </Stage>
