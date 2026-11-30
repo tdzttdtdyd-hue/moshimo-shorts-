@@ -26,6 +26,7 @@ import {TOTAL_FRAMES as FUJI_FRAMES} from './fuji/script';
 import {DigVideo} from './dig/DigVideo';
 import {KaVideo} from './ka/KaVideo';
 import {HaeVideo} from './hae/HaeVideo';
+import {DaniVideo} from './dani/DaniVideo';
 import {UmiVideo} from './umi/UmiVideo';
 import {RefVideo} from './ref/RefVideo';
 import {NenVideo} from './nen/NenVideo';
@@ -40,6 +41,7 @@ import {TOTAL_FRAMES as REF_FRAMES} from './ref/script';
 import {TOTAL_FRAMES as UMI_FRAMES} from './umi/script';
 import {TOTAL_FRAMES as KA_FRAMES} from './ka/script';
 import {TOTAL_FRAMES as HAE_FRAMES} from './hae/script';
+import {TOTAL_FRAMES as DANI_FRAMES} from './dani/script';
 import {TOTAL_FRAMES as DIG_FRAMES} from './dig/script';
 import {TOTAL_FRAMES as BH_FRAMES} from './bh/script';
 import {TOTAL_FRAMES as HEART_FRAMES} from './heart/script';
@@ -91,6 +93,7 @@ export const Root: React.FC = () => (
     <Composition id="RefShort" component={RefVideo} durationInFrames={REF_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{withSfx: true, withBgm: true}} />
     <Composition id="NenShort" component={NenVideo} durationInFrames={NEN_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{withSfx: true, withBgm: true}} />
     <Composition id="MojiShort" component={MojiVideo} durationInFrames={MOJI_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{withSfx: true, withBgm: true}} />
+    <Composition id="DaniShort" component={DaniVideo} durationInFrames={DANI_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{withSfx: true, withBgm: true}} />
     <Composition id="HaeShort" component={HaeVideo} durationInFrames={HAE_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{withSfx: true, withBgm: true}} />
     <Composition id="NemuShort" component={NemuVideo} durationInFrames={NEMU_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{withSfx: true, withBgm: true}} />
     <Composition id="JitenLong" component={JitenVideo} durationInFrames={JITEN_TOTAL} fps={FPS} width={1920} height={1080} defaultProps={{withSfx: true, withBgm: true}} />

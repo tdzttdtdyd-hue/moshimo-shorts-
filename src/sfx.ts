@@ -650,3 +650,22 @@ export const SFX_HAE: {at: number; file: string; vol?: number; dur?: number}[] =
   {at: 1596 + 116, file: 'pop', vol: 0.45, dur: 10},
   {at: 1596 + 146, file: 'ding', vol: 0.45, dur: 25},
 ];
+
+// 「もしも地球上からダニがいなくなったら？」 場面の開始：m0 0 / m1 66 / m2 276 / m3 486 / m4 726 / m5 936 / m6 1176 / m7 1386
+export const SFX_DANI: {at: number; file: string; vol?: number; dur?: number}[] = [
+  {at: 0, file: 'rumble', vol: 0.3, dur: 46},
+  {at: 46, file: 'glass', vol: 0.35, dur: 30},
+  {at: 56, file: 'whoosh', vol: 0.4, dur: 25},
+  {at: 66 + 100, file: 'whoosh', vol: 0.45, dur: 25},
+  {at: 66 + 104, file: 'glass', vol: 0.3, dur: 30},
+  {at: 276 + 10, file: 'ding', vol: 0.35, dur: 25},
+  {at: 486, file: 'wind', vol: 0.25, dur: 240},
+  {at: 726, file: 'buzz', vol: 0.3, dur: 66},
+  {at: 726 + 110, file: 'ding', vol: 0.4, dur: 25},
+  {at: 936, file: 'wind', vol: 0.3, dur: 240},
+  {at: 1176, file: 'wind', vol: 0.4, dur: 210},
+  {at: 1176 + 110, file: 'rumble', vol: 0.35, dur: 100},
+  {at: 1386 + 100, file: 'whoosh', vol: 0.5, dur: 25},
+  {at: 1386 + 106, file: 'rumble', vol: 0.5, dur: 70},
+  {at: 1386 + 122, file: 'hit', vol: 0.4, dur: 20},
+];
