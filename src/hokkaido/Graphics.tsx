@@ -121,8 +121,9 @@ export const NewsBanner: React.FC<{text: string; k: number}> = ({text, k}) => {
 };
 
 // ---------- 出発案内板 ----------
-export const DepartureBoard: React.FC<{k: number; cancelAt: number}> = ({k, cancelAt}) => {
+export const DepartureBoard: React.FC<{k: number; cancelAt: number; dur?: number}> = ({k, cancelAt, dur = 300}) => {
   const f = useCurrentFrame();
+  const p = Math.min(1, f / dur);
   if (k <= 0) return null;
   const rows = [
     ['08:00', '新千歳', 'JL 503'],
@@ -136,22 +137,30 @@ export const DepartureBoard: React.FC<{k: number; cancelAt: number}> = ({k, canc
   ];
   const hk = (d: string) => ['新千歳', '函館', '旭川'].includes(d);
   return (
-    <div style={{position: 'absolute', left: 360, top: 150, width: 1200, opacity: Math.min(1, k * 4), background: '#0c0f14', border: '3px solid #2a3240', borderRadius: 12, fontFamily: SANS, boxShadow: '0 20px 60px rgba(0,0,0,0.6)'}}>
+    <div style={{position: 'absolute', left: 360, top: 100, width: 1200, transformOrigin: '50% 0%', transform: `translate(${-p * 240}px, ${p * 10}px) scale(${1 - p * 0.18})`, opacity: Math.min(1, k * 4), background: '#0c0f14', border: '3px solid #2a3240', borderRadius: 12, fontFamily: SANS, boxShadow: '0 20px 60px rgba(0,0,0,0.6)'}}>
       <div style={{display: 'flex', justifyContent: 'space-between', padding: '16px 30px', background: '#1a2230', color: '#ffd84a', fontWeight: 900, fontSize: 38}}>
         <span>出発 Departures</span>
         <span style={{color: '#fff', fontVariantNumeric: 'tabular-nums'}}>羽田空港</span>
       </div>
       {rows.map((r, i) => {
-        const c = hk(r[1]) && f > cancelAt + i * 5;
+        const order = ['新千歳', '函館', '旭川'].indexOf(r[1]) + (i === 5 ? 3 : 0);
+        const t0 = cancelAt + order * 45;
+        const c = hk(r[1]) && f > t0;
+        const blink = c && f < t0 + 40 ? 0.35 + 0.65 * Math.abs(Math.cos((f - t0) * 0.25)) : 1;
         return (
-          <div key={i} style={{display: 'flex', gap: 30, padding: '12px 30px', borderTop: '1px solid #222a36', fontSize: 38, fontWeight: 700, color: '#f4f4f4', fontVariantNumeric: 'tabular-nums'}}>
+          <div key={i} style={{display: 'flex', gap: 30, padding: '8px 30px', borderTop: '1px solid #222a36', fontSize: 38, fontWeight: 700, color: '#f4f4f4', fontVariantNumeric: 'tabular-nums'}}>
             <span style={{width: 130, color: '#ffd84a'}}>{r[0]}</span>
             <span style={{width: 380}}>{r[1]}</span>
             <span style={{width: 220, color: '#9ab0c8'}}>{r[2]}</span>
-            <span style={{flex: 1, textAlign: 'right', fontWeight: 900, color: c ? '#ff4a3a' : '#6ad08a'}}>{c ? '欠航' : '定刻'}</span>
+            <span style={{flex: 1, textAlign: 'right', fontWeight: 900, color: c ? '#ff4a3a' : '#6ad08a', opacity: blink}}>{c ? '欠航' : '定刻'}</span>
           </div>
         );
       })}
+      <div style={{overflow: 'hidden', whiteSpace: 'nowrap', borderTop: '2px solid #2a3240', background: '#141a24', padding: '10px 0', fontSize: 30, fontWeight: 700, color: '#ffb84a'}}>
+        <span style={{display: 'inline-block', transform: `translateX(${1200 - f * 4}px)`}}>
+          ［お知らせ］北海道方面の便は、すべて欠航となっております。　ご迷惑をおかけしております。　お手続きはカウンターまでお越しください。
+        </span>
+      </div>
     </div>
   );
 };

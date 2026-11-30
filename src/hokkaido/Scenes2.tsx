@@ -233,7 +233,7 @@ export const BaseShot: React.FC<{d: number; vanishAt?: number}> = ({d, vanishAt}
             </group>
           ) : null;
         })()}
-        <Snow f={f} n={250} area={[-25, 25, -20, 20]} top={14} speed={0.04} wind={0.03} size={0.05} />
+        <Snow f={f} n={450} area={[-25, 25, -10, 22]} top={14} speed={0.09} wind={0.08} size={0.06} />
         {vanishAt !== undefined && <Motes f={f} at={vanishAt} dur={spanV} area={[-14, 18, -16, 6]} top={8} n={300} size={0.14} />}
       </Stage>
       <Vignette strength={0.35} />

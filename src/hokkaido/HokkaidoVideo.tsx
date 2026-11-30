@@ -193,7 +193,7 @@ const SHOTS: Shot[] = [
   {from: CH.c3.start, to: L('c3', 1), render: (d) => <CityShot d={d} mode="skyline" />},
   {from: L('c3', 1), to: L('c3', 3), render: (d) => <TourQuad d={d} />},
   {from: L('c3', 3), to: L('c3', 4), render: (d) => <WithOverlay d={d} bg={<SnowFestShot d={d} />} over={(f) => <BigNumber label="北海道を訪れた観光客" value={4964} unit="万人" sub="（2024年度）" k={kIn(f, 10, 50)} x={1240} y={110} />} />},
-  {from: L('c3', 4), to: L('c3', 6), render: (d) => <WithOverlay d={d} bg={<AirportShot d={d} />} over={(f) => <DepartureBoard k={kIn(f, 10)} cancelAt={60} />} />},
+  {from: L('c3', 4), to: L('c3', 6), render: (d) => <WithOverlay d={d} bg={<AirportShot d={d} />} over={(f) => <DepartureBoard k={kIn(f, 10)} cancelAt={60} dur={d} />} />},
   {from: L('c3', 6), to: L('c3', 8), render: (d) => <WithOverlay d={d} bg={<PortShot d={d} />} over={(f) => <Chips items={['水産業', '食品加工業', '製造業', 'エネルギー']} k={kIn(f, L('c3', 7) - L('c3', 6), 40)} y={90} />} />},
   {from: L('c3', 8), to: L('c3', 9), render: (d) => <WithOverlay d={d} bg={<CityShot d={d} mode="vanish" vanishAt={20} />} over={(f) => <InfoCard title="国内の雇用・企業活動にも打撃" lines={['観光・物流・製造…', 'つながる産業に影響が広がる']} k={kIn(f, 10)} />} />},
   {from: L('c3', 9), to: CH.c4.start, render: (d) => <EarthView d={d} keys={camMove(V.jpWide2, V.jpMed)} look={(f) => ({flash: 0.4 + 0.3 * Math.sin(f * 0.15)})} />},
