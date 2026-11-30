@@ -631,3 +631,22 @@ export const SFX_NEMU: {at: number; file: string; vol?: number; dur?: number}[] 
   {at: 1266 + 146, file: 'whoosh', vol: 0.45, dur: 25},
   {at: 1266 + 152, file: 'pop', vol: 0.4, dur: 10},
 ];
+
+// 「もしも地球上からハエがいなくなったら？」 場面の開始：h0 0 / h1 66 / h2 276 / h3 486 / h4 726 / h5 936 / h6 1176 / h7 1416 / h8 1596
+export const SFX_HAE: {at: number; file: string; vol?: number; dur?: number}[] = [
+  {at: 0, file: 'buzz', vol: 0.5, dur: 46},
+  {at: 46, file: 'glass', vol: 0.35, dur: 30},
+  {at: 56, file: 'whoosh', vol: 0.4, dur: 25},
+  {at: 66, file: 'buzz', vol: 0.35, dur: 100},
+  {at: 66 + 100, file: 'whoosh', vol: 0.45, dur: 25},
+  {at: 66 + 104, file: 'glass', vol: 0.3, dur: 30},
+  {at: 276 + 10, file: 'ding', vol: 0.4, dur: 25},
+  {at: 486, file: 'wind', vol: 0.2, dur: 240},
+  {at: 726 + 36, file: 'pop', vol: 0.4, dur: 10},
+  {at: 726 + 130, file: 'pop', vol: 0.4, dur: 10},
+  {at: 936, file: 'wind', vol: 0.2, dur: 240},
+  {at: 1176 + 120, file: 'whoosh', vol: 0.3, dur: 25},
+  {at: 1416 + 30, file: 'ding', vol: 0.3, dur: 25},
+  {at: 1596 + 116, file: 'pop', vol: 0.45, dur: 10},
+  {at: 1596 + 146, file: 'ding', vol: 0.45, dur: 25},
+];
