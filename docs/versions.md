@@ -41,6 +41,12 @@
 |---|---|---|---|
 | もしも太陽が地球からどんどん離れていったら？ 長尺版（制作中：序章＋第1章 100秒） | バージョンA（横向き） | `src/sunlong/`（コンポジション `SunLong`） | `out/sunlong/sunlong_final.mp4`（git には入れない） |
 
+| もしも地球の自転が突然止まったら？（8分4秒・ナレーション VOICEVOX:青山龍星・字幕は全文） | リアル・緊迫感・少しSF（NASA の地球画像） | `src/jiten/`（コンポジション `JitenLong`） | `out/jiten/jiten_final.mp4`（git には入れない） |
+
+ナレーション：`LD_LIBRARY_PATH=/opt/vv/venv/lib/python3.13/site-packages/voicevox_core /opt/vv/venv/bin/python scripts/make-narration.py src/jiten/narration.json public/narr/jiten src/jiten/timeline.json`
+書き出し：`COMP=JitenLong OUT=out/jiten FINAL=jiten_final node scripts/render.mjs`
+検証：`RES=1920x1080 MIN_SEC=470 MAX_SEC=500 APP=verify/app-jiten.tsx CHECK=out/jiten/check node scripts/verify.mjs out/jiten/jiten_final.mp4`
+
 書き出し：`COMP=SunLong OUT=out/sunlong FINAL=sunlong_final node scripts/render.mjs`
 検証：`RES=1920x1080 MIN_SEC=95 MAX_SEC=105 APP=verify/app-sunlong.tsx CHECK=out/sunlong/check node scripts/verify.mjs out/sunlong/sunlong_final.mp4`
 | DigShort | もしも地球の真ん中まで掘り進めたら？ | バージョンA（作り込み版）・冒頭に断面の地球＋タイトル＋フック |

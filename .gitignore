@@ -27,3 +27,6 @@ out/heart/raw.mp4
 out/bh/raw.mp4
 out/fuji/raw.mp4
 out/*/raw.mp4
+out/jiten/check/
+out/jiten/*.mp4
+out/jiten/*.wav
