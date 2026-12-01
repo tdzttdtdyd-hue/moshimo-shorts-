@@ -7,7 +7,10 @@ import {project} from '../lib/project';
 import {mulberry32} from '../lib/rand';
 import {EarthView, SurfaceRing, camMove, camOver, SPIN_JP} from '../hokkaido/EarthShots';
 import {surf} from '../hokkaido/HkEarth';
-import {CastleShot} from '../os/Scenes';
+import {ShinkansenShot} from './Shinkansen';
+import {FactoryShot as Factory2} from './Factory';
+import {MorningShot as Morning2} from './Morning';
+import {NagoyaCastleShot} from './NagoyaCastle';
 import {SCENES} from './script';
 import {SANS} from '../theme';
 
@@ -138,7 +141,7 @@ export const FactoryShot: React.FC<{d: number; vanishAt: number}> = ({d, vanishA
     </AbsoluteFill>
   );
 };
-export const S2: React.FC = () => <Tall><FactoryShot d={dur('s2_factory')} vanishAt={106} /></Tall>;
+export const S2: React.FC = () => <Tall><Factory2 d={dur('s2_factory')} vanishAt={106} /></Tall>;
 
 // ---------- 新幹線：走ってきた線路の先が、海で切れている ----------
 export const TrainShot: React.FC<{d: number}> = ({d}) => {
@@ -217,7 +220,7 @@ export const TrainShot: React.FC<{d: number}> = ({d}) => {
     </AbsoluteFill>
   );
 };
-export const S3: React.FC = () => <Tall><TrainShot d={dur('s3_train')} /></Tall>;
+export const S3: React.FC = () => <Tall><ShinkansenShot d={dur('s3_train')} /></Tall>;
 
 // ---------- 喫茶店のモーニング：コーヒー・厚切りトースト・ゆで卵 → お皿から消える ----------
 export const MorningShot: React.FC<{d: number; vanishAt: number}> = ({d, vanishAt}) => {
@@ -311,8 +314,8 @@ export const MorningShot: React.FC<{d: number; vanishAt: number}> = ({d, vanishA
     </AbsoluteFill>
   );
 };
-export const S4: React.FC = () => <Tall><MorningShot d={dur('s4_morning')} vanishAt={80} /></Tall>;
-export const S5: React.FC = () => <Tall><CastleShot d={dur('s5_castle')} vanishAt={64} /></Tall>;
+export const S4: React.FC = () => <Tall><Morning2 d={dur('s4_morning')} vanishAt={80} /></Tall>;
+export const S5: React.FC = () => <Tall><NagoyaCastleShot d={dur('s5_castle')} vanishAt={60} /></Tall>;
 
 // ---------- オチ：東京も京都も大阪もない地図。次の首都は…福岡？ ----------
 const CITY: Record<string, {lon: number; lat: number; dx: number; dy: number}> = {
