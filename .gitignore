@@ -64,3 +64,4 @@ out/sake/*.wav
 out/sake/raw.mp4
 out/sake/check/
 out/sake/video_noaudio.mp4
+out/sake/audio.wav
