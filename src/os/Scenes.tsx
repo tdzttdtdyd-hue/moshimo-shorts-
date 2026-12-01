@@ -56,7 +56,7 @@ export const TakoShot: React.FC<{d: number}> = ({d}) => {
   const f = useCurrentFrame();
   const keys: CamKey[] = [
     {f: 0, pos: [-1.2, 5.2, 5.6], look: [0, 0, 0], fov: 40},
-    {f: d, pos: [1.0, 4.4, 4.4], look: [0, 0, 0.1], fov: 38, ease: LIN},
+    {f: d, pos: [1.8, 3.4, 3.4], look: [0, 0, 0.2], fov: 34, ease: LIN},
   ];
   const balls = useMemo(() => {
     const r = mulberry32(12);
@@ -227,7 +227,7 @@ export const CastleShot: React.FC<{d: number; vanishAt: number}> = ({d, vanishAt
   const f = useCurrentFrame();
   const keys: CamKey[] = [
     {f: 0, pos: [-12, 5, 36], look: [0, 12, 0], fov: 44},
-    {f: d, pos: [10, 4, 30], look: [0, 12, 0], fov: 42, ease: LIN},
+    {f: d, pos: [16, 3, 24], look: [0, 11, 0], fov: 38, ease: LIN},
   ];
   const v = (t: number) => sm((f - vanishAt - t * 40) / 22);
   const tiers = [
@@ -319,7 +319,7 @@ export const S6: React.FC = () => {
   const keys = camMove(camOver(138.2, 34.6, 0.95, 3, 40), camOver(136.9, 33.6, 0.4, 3, 40))(d);
   const mid = camOver(137.8, 34.2, 0.86, 3, 40);
   const kk: CamKey[] = [keys[0], {f: 210, ...mid, ease: LIN}, {...keys[1], f: 300}, {...camOver(136.85, 33.75, 0.36, 3, 40), f: d, ease: LIN}];
-  const mark = (lon: number, lat: number, label: string, at: number) => {
+  const mark = (lon: number, lat: number, label: string, at: number, left = false) => {
     const p = project(kk, f, surf(lon, lat, SPIN_JP, 1.002), 1080, 1920);
     const x = sm((f - at) / 16);
     const o = 1 - sm((f - 118) / 20);
@@ -327,7 +327,7 @@ export const S6: React.FC = () => {
     return (
       <div key={label} style={{position: 'absolute', left: p.x, top: p.y, opacity: o}}>
         <div style={{position: 'absolute', left: -24, top: -24, width: 48, height: 48, borderRadius: 24, border: '6px solid #ff4a3a', boxSizing: 'border-box'}} />
-        <div data-telop="tag" style={{position: 'absolute', left: 34, top: -28, whiteSpace: 'nowrap', background: 'rgba(10,14,24,0.82)', borderRadius: 10, padding: '4px 14px', fontFamily: SANS, fontWeight: 900, fontSize: 34, color: '#fff'}}>
+        <div data-telop="tag" style={{position: 'absolute', ...(left ? {right: 34} : {left: 34}), top: left ? 4 : -28, whiteSpace: 'nowrap', background: 'rgba(10,14,24,0.82)', borderRadius: 10, padding: '4px 14px', fontFamily: SANS, fontWeight: 900, fontSize: 34, color: '#fff'}}>
           <span style={{position: 'relative'}}>
             {label}
             <span style={{position: 'absolute', left: -4, top: '52%', height: 5, width: `${x * 108}%`, background: '#ff4a3a', borderRadius: 3}} />
@@ -361,7 +361,7 @@ export const S6: React.FC = () => {
       <EarthView d={d} keys={() => kk} look={() => ({set: 'os', gone: 1, clouds: 0, spec: 0})} dim={0.2} />
       {mark(139.69, 35.69, '東京', 16)}
       {mark(135.77, 35.01, '京都', 40)}
-      {mark(135.5, 34.69, '大阪', 64)}
+      {mark(135.5, 34.69, '大阪', 64, true)}
       {['仙台', '福岡', '札幌', '広島', '名古屋'].map((k, i) => q(k, i))}
     </Tall>
   );
