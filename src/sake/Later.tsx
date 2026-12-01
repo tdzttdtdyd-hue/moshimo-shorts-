@@ -3,6 +3,7 @@ import {VineyardShot, DistilleryShot, SakeKuraShot} from './Industry';
 import {YataiShot} from '../fk/Yatai';
 import {GovShot} from '../tk/Scenes';
 import {LiverShot, AmbulanceShot} from './Health';
+import {SpeakeasyShot, BootleggerShot, DarkWebShot, MoonshineShot} from './Dark';
 // 第2章以降のショット（できたものから差し替える）
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -25,7 +26,13 @@ export const SHOTS_LATER = (L: (c: string, i: number) => number, CH: Any, K: Any
     {from: L('c3', 5), to: L('c3', 7), render: (d: number) => <AmbulanceShot d={d} />},
     {from: L('c3', 7), to: L('c3', 9), render: (d: number) => <LiverShot d={d} damage={1} heal={1} />},
     {from: L('c3', 9), to: CH.c4.start, render: (d: number) => <WithOverlay bg={<HospitalShot d={d} mode="care" />} over={(f: number) => <K.InfoCard title="急にやめるのは危険なことも" lines={['重い依存症の人には、医療の支えが必要', 'お酒の悩みは医療機関へ']} k={kIn(f, L('c3', 10) - L('c3', 9))} x={70} y={90} w={700} />} />},
-    {from: CH.c4.start, to: CH.c5.start, render: (d: number) => <AlleyShot d={d} />},
+    // ========== 第4章 闇市場と密造酒 ==========
+    {from: CH.c4.start, to: L('c4', 1), render: (d: number) => <AlleyShot d={d} />},
+    {from: L('c4', 1), to: L('c4', 4), render: (d: number) => <WithOverlay bg={<SpeakeasyShot d={d} />} over={(f: number) => <K.InfoCard title="アメリカの禁酒法" lines={['1920〜1933年（13年間）', 'お酒の製造・販売・輸送を禁止']} k={kIn(f, L('c4', 2) - L('c4', 1))} x={70} y={90} w={620} />} />},
+    {from: L('c4', 4), to: L('c4', 6), render: (d: number) => <BootleggerShot d={d} />},
+    {from: L('c4', 6), to: L('c4', 8), render: (d: number) => <DarkWebShot d={d} />},
+    {from: L('c4', 8), to: L('c4', 11), render: (d: number) => <MoonshineShot d={d} warn={L('c4', 9) - L('c4', 8) + 30} />},
+    {from: L('c4', 11), to: CH.c5.start, render: (d: number) => <MoonshineShot d={d} warn={0} />},
     {from: CH.c5.start, to: CH.c6.start, render: (d: number) => <BottleRowShot d={d} />},
     {from: CH.c6.start, to: CH.ed.start, render: (d: number) => <BottleRowShot d={d} neon />},
     {from: CH.ed.start, to: CH.ed.end + 60, render: (d: number) => <EmptyGlassShot d={d} />},
