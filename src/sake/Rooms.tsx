@@ -130,12 +130,13 @@ export const HospitalShot: React.FC<{d: number; mode: 'sanitizer' | 'care' | 'er
         ]
       : mode === 'care'
         ? [
-            {f: 0, pos: [-2.6, 1.7, 3.0], look: [0.2, 0.9, -0.5], fov: 44},
-            {f: d, pos: [-1.6, 1.6, 2.6], look: [0.2, 0.9, -0.5], fov: 40, ease: LIN},
+            {f: 0, pos: [-2.9, 1.9, 3.4], look: [0.3, 0.9, -0.6], fov: 44},
+            {f: Math.round(d / 2), pos: [-1.2, 1.5, 3.0], look: [0.4, 0.95, -0.6], fov: 40, ease: LIN},
+            {f: d, pos: [0.9, 1.7, 3.1], look: [0.3, 0.9, -0.6], fov: 40, ease: LIN},
           ]
         : [
-            {f: 0, pos: [0, 1.6, 6], look: [0, 1.3, -6], fov: 50},
-            {f: d, pos: [0, 1.55, 3.4], look: [0, 1.3, -6], fov: 50, ease: LIN},
+            {f: 0, pos: [0.6, 1.7, 7.5], look: [-0.3, 1.2, -6], fov: 50},
+            {f: d, pos: [-0.5, 1.5, 2.6], look: [0.3, 1.25, -6], fov: 48, ease: LIN},
           ];
   const label = textTex('sanitizer', ['消毒用', 'エタノール'], {w: 256, h: 256, bg: '#ffffff', fg: '#1a5a9a', size: 44, border: '#1a5a9a'});
   const pump = useMemo(() => lathe([[0, 0], [0.05, 0], [0.055, 0.01], [0.055, 0.17], [0.03, 0.2], [0.012, 0.21], [0, 0.21]], 28), []);
@@ -274,7 +275,11 @@ export const HospitalShot: React.FC<{d: number; mode: 'sanitizer' | 'care' | 'er
           </group>
         )}
         {mode === 'care' && <Human position={[-0.4, 0, -0.3]} rotation={[0, 0.9, 0]} outfit={{shirt: '#f4f6f8', pants: '#3a6a8a', hair: '#1a1410'}} p={pose({rSh: [0.6, 0.1], rEl: 0.9, head: 0.2})} />}
-        {mode === 'er' && <Human position={[0.8, 0, -2 - ((f * 0.03) % 4)]} rotation={[0, Math.PI, 0]} outfit={{shirt: '#3a8a8a', pants: '#3a8a8a', hair: '#1a1410'}} p={walkPose(f * 0.22, 1)} />}
+        {mode === 'er' && <Human position={[0.8, 0, 2 - ((f * 0.04) % 9)]} rotation={[0, Math.PI, 0]} outfit={{shirt: '#3a8a8a', pants: '#3a8a8a', hair: '#1a1410'}} p={walkPose(f * 0.22, 1)} />}
+        {mode === 'er' && <Human position={[-1.0, 0, -7 + ((f * 0.035) % 9)]} rotation={[0, 0, 0]} outfit={{shirt: '#f4f6f8', pants: '#3a6a8a', hair: '#2a1a10'}} p={walkPose(f * 0.2 + 2, 1)} />}
+        {(mode === 'care' || mode === 'er') && (
+          <Human position={[1.6 - ((f * 0.025) % 4), 0, -1.9]} rotation={[0, -Math.PI / 2, 0]} outfit={{shirt: '#8ac0d8', pants: '#8ac0d8', hair: '#1a1410'}} p={walkPose(f * 0.2, 0.8)} />
+        )}
       </Stage>
     </AbsoluteFill>
   );
@@ -284,9 +289,10 @@ export const HospitalShot: React.FC<{d: number; mode: 'sanitizer' | 'care' | 'er
 export const AlleyShot: React.FC<{d: number}> = ({d}) => {
   const f = useCurrentFrame();
   const keys: CamKey[] = [
-    {f: 0, pos: [0.6, 1.5, 6], look: [0, 1.2, -4], fov: 46},
-    {f: d, pos: [-0.2, 1.45, 3.8], look: [0, 1.2, -4], fov: 44, ease: LIN},
+    {f: 0, pos: [0.9, 1.7, 7.5], look: [0.2, 1.2, -4], fov: 46},
+    {f: d, pos: [-0.5, 1.35, 2.6], look: [0.4, 1.3, -4], fov: 42, ease: LIN},
   ];
+  const flick = Math.sin(f * 0.9) * Math.sin(f * 0.23) > -0.2 ? 1 : 0.25;
   const brick = canvasTex('brick', 512, 512, (g) => {
     g.fillStyle = '#3a2620';
     g.fillRect(0, 0, 512, 512);
@@ -329,8 +335,9 @@ export const AlleyShot: React.FC<{d: number}> = ({d}) => {
           <pointLight position={[-0.6, 1.4, 0]} intensity={8} distance={6} color="#ffa050" />
           <mesh position={[-0.03, 2.5, 0]} rotation={[0, -Math.PI / 2, 0]}>
             <planeGeometry args={[0.7, 0.26]} />
-            <meshBasicMaterial map={sign} toneMapped={false} />
+            <meshBasicMaterial map={sign} toneMapped={false} color={new THREE.Color(flick, flick, flick)} />
           </mesh>
+          <pointLight position={[-0.3, 2.5, 0]} intensity={3 * flick} distance={4} color="#ff8a3a" />
         </group>
         {/* 木箱とボトル */}
         {[0, 1].map((i) => (
@@ -350,6 +357,29 @@ export const AlleyShot: React.FC<{d: number}> = ({d}) => {
         </mesh>
         {/* 歩いていく人（顔は描かない） */}
         <Human position={[0.3, 0, walkerZ]} rotation={[0, Math.PI, 0]} outfit={{shirt: '#1a1c24', pants: '#141418', hair: '#0a0a0a'}} p={walkPose(f * 0.18, 0.8)} />
+        {/* 雨 */}
+        {Array.from({length: 220}).map((_, i) => {
+          const r = mulberry32(i * 3 + 1);
+          const x = (r() - 0.5) * 3.2, z = 4 - r() * 14;
+          const y = 4.5 - ((f * 0.35 + r() * 4.5) % 4.5);
+          return (
+            <mesh key={`rn${i}`} position={[x, y, z]} rotation={[0, 0, 0.08]}>
+              <boxGeometry args={[0.006, 0.28, 0.006]} />
+              <meshBasicMaterial color="#9ab0d8" transparent opacity={0.45} depthWrite={false} />
+            </mesh>
+          );
+        })}
+        {/* 水たまりの波紋 */}
+        {Array.from({length: 14}).map((_, i) => {
+          const r = mulberry32(i * 11 + 5);
+          const t = ((f * 0.04 + r()) % 1);
+          return (
+            <mesh key={`rp${i}`} position={[(r() - 0.5) * 2.6, 0.006, 2 - r() * 10]} rotation={[-Math.PI / 2, 0, 0]}>
+              <ringGeometry args={[0.02 + t * 0.18, 0.03 + t * 0.18, 20]} />
+              <meshBasicMaterial color="#c8d4f0" transparent opacity={0.35 * (1 - t)} depthWrite={false} />
+            </mesh>
+          );
+        })}
         {/* 濡れた路面のきらめき */}
         {Array.from({length: 20}).map((_, i) => {
           const r = mulberry32(i + 7);
