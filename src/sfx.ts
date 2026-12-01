@@ -764,3 +764,25 @@ export const SFX_KT: {at: number; file: string; vol?: number; dur?: number}[] = 
   {at: 1036 + 140, file: 'pop', vol: 0.3, dur: 10},
   {at: 1036 + 206, file: 'ding', vol: 0.4, dur: 25},
 ];
+
+// もしも大阪府が無くなったら？（ショート）
+export const SFX_OS: {at: number; file: string; vol?: number; dur?: number}[] = [
+  {at: 0, file: 'rumble', vol: 0.45, dur: 60},
+  {at: 22, file: 'whoosh', vol: 0.45, dur: 25},
+  {at: 40, file: 'glass', vol: 0.3, dur: 30},
+  {at: 66 + 106, file: 'ding', vol: 0.3, dur: 25},
+  {at: 276 + 10, file: 'ding', vol: 0.3, dur: 25},
+  {at: 456 + 100, file: 'pop', vol: 0.25, dur: 10},
+  {at: 456 + 125, file: 'pop', vol: 0.25, dur: 10},
+  {at: 456 + 150, file: 'pop', vol: 0.25, dur: 10},
+  {at: 656 + 90, file: 'whoosh', vol: 0.35, dur: 25},
+  {at: 846 + 60, file: 'whoosh', vol: 0.4, dur: 25},
+  {at: 846 + 66, file: 'glass', vol: 0.25, dur: 30},
+  {at: 1016 + 16, file: 'hit', vol: 0.3, dur: 10},
+  {at: 1016 + 40, file: 'hit', vol: 0.3, dur: 10},
+  {at: 1016 + 64, file: 'hit', vol: 0.3, dur: 10},
+  {at: 1016 + 130, file: 'pop', vol: 0.3, dur: 10},
+  {at: 1016 + 140, file: 'pop', vol: 0.3, dur: 10},
+  {at: 1016 + 150, file: 'pop', vol: 0.3, dur: 10},
+  {at: 1016 + 216, file: 'ding', vol: 0.4, dur: 25},
+];
