@@ -5,6 +5,25 @@ import {GovShot} from '../tk/Scenes';
 import {LiverShot, AmbulanceShot} from './Health';
 import {SpeakeasyShot, BootleggerShot, DarkWebShot, MoonshineShot} from './Dark';
 import {OktoberfestShot, WeddingShot, ParkShot} from './Culture';
+import {FutureBarShot} from './Future';
+import {SERIF, SANS, sm} from './kit';
+
+// エンディングの問いかけ
+const Ask: React.FC<{k: number}> = ({k}) =>
+  k > 0 ? (
+    <div style={{position: 'absolute', left: 0, right: 0, top: 250, textAlign: 'center', opacity: Math.min(1, k * 3)}}>
+      <div data-telop="title" style={{display: 'inline-block', fontFamily: SERIF, fontWeight: 700, fontSize: 74, color: '#fff', lineHeight: 1.45, textShadow: '0 4px 24px rgba(0,0,0,0.85)'}}>
+        世界中でお酒を禁止する
+        <br />
+        <span style={{color: '#7ad8ff'}}>賛成</span>？　<span style={{color: '#ffb84a'}}>反対</span>？
+      </div>
+      <div style={{marginTop: 26, opacity: sm((k - 0.3) * 3)}}>
+        <span data-telop="caption" style={{display: 'inline-block', padding: '12px 34px', borderRadius: 16, background: 'rgba(8,12,22,0.75)', border: '1.5px solid rgba(160,200,255,0.45)', color: '#fff', fontFamily: SANS, fontSize: 40, fontWeight: 900}}>
+          コメント欄で教えてください
+        </span>
+      </div>
+    </div>
+  ) : null;
 // 第2章以降のショット（できたものから差し替える）
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -42,8 +61,32 @@ export const SHOTS_LATER = (L: (c: string, i: number) => number, CH: Any, K: Any
     {from: L('c5', 10), to: L('c5', 11), render: (d: number) => <WeddingShot d={d} swapAt={50} />},
     {from: L('c5', 11), to: L('c5', 13), render: (d: number) => <K.IzakayaShot d={d} menuFlipAt={-200} cam="counter" />},
     {from: L('c5', 13), to: CH.c6.start, render: (d: number) => <ParkShot d={d} />},
-    {from: CH.c6.start, to: CH.ed.start, render: (d: number) => <BottleRowShot d={d} neon />},
-    {from: CH.ed.start, to: CH.ed.end + 60, render: (d: number) => <EmptyGlassShot d={d} />},
+    // ========== 第6章 お酒のない世界の未来 ==========
+    {from: CH.c6.start, to: L('c6', 1), render: (d: number) => <WithOverlay bg={<FutureBarShot d={d} focus="all" />} over={(f: number) => <TimeStamp text="禁止から10年" k={kIn(f, CARD + 4)} />} />},
+    {from: L('c6', 1), to: L('c6', 2), render: (d: number) => <BottleRowShot d={d} neon />},
+    {from: L('c6', 2), to: L('c6', 5), render: (d: number) => <FutureBarShot d={d} focus="pan" />},
+    {from: L('c6', 5), to: L('c6', 7), render: (d: number) => <VineyardShot d={d} convert />},
+    {from: L('c6', 7), to: L('c6', 8), render: (d: number) => <LiverShot d={d} damage={0} />},
+    {from: L('c6', 8), to: CH.ed.start, render: (d: number) => <AlleyShot d={d} />},
+    // ========== エンディング ==========
+    {from: CH.ed.start, to: L('ed', 3), render: (d: number) => <BottleRowShot d={d} />},
+    {from: L('ed', 3), to: L('ed', 5), render: (d: number) => <K.IzakayaShot d={d} toast cam="counter" />},
+    {from: L('ed', 5), to: L('ed', 7), render: (d: number) => <EmptyGlassShot d={d} />},
+    {from: L('ed', 7), to: CH.ed.end + 60, render: (d: number) => <WithOverlay bg={<EmptyGlassShot d={d} />} over={(f: number) => <Ask k={kIn(f, 10, 30)} />} />},
   ];
 };
-export const LATER_SFX = (_L: (c: string, i: number) => number, _CH: Any): {at: number; file: string; vol?: number; dur?: number}[] => [];
+const NewsGlobeShotCalm: React.FC<{d: number; K: Any}> = ({d, K}) => <K.NewsGlobeShot d={d} ringsFrom={99999} />;
+export const LATER_SFX = (L: (c: string, i: number) => number, CH: Any): {at: number; file: string; vol?: number; dur?: number}[] => [
+  {at: CH.c2.start + 90, file: 'ding', vol: 0.3, dur: 25},
+  {at: L('c2', 11) + 20, file: 'coins', vol: 0.3, dur: 40},
+  {at: CH.c3.start + 90, file: 'ding', vol: 0.3, dur: 25},
+  {at: L('c3', 5), file: 'whistle', vol: 0.15, dur: 60},
+  {at: CH.c4.start + 90, file: 'ding', vol: 0.3, dur: 25},
+  {at: L('c4', 9) + 30, file: 'hit', vol: 0.35, dur: 15},
+  {at: CH.c5.start + 90, file: 'ding', vol: 0.3, dur: 25},
+  {at: L('c5', 2) + 50, file: 'glass', vol: 0.3, dur: 30},
+  {at: CH.c6.start + 90, file: 'ding', vol: 0.3, dur: 25},
+  {at: CH.ed.start + 90, file: 'ding', vol: 0.3, dur: 25},
+  {at: L('ed', 3) + 50, file: 'glass', vol: 0.3, dur: 30},
+  {at: L('ed', 7) + 10, file: 'pop', vol: 0.3, dur: 12},
+];

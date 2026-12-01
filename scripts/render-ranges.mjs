@@ -13,7 +13,13 @@ for (const r of process.env.RANGES.split(',')) {
   const [a, b] = r.split('-').map(Number);
   const out = `${OUT}/seg_${a}_${b}.mp4`;
   if (fs.existsSync(out)) continue;
-  await renderMedia({serveUrl, composition, codec: 'h264', crf: 14, muted: true, frameRange: [a, b - 1], outputLocation: out + '.tmp.mp4', browserExecutable, chromiumOptions, concurrency: 4});
+  await renderMedia({serveUrl, composition, codec: 'h264', crf: 14, muted: true, frameRange: [a, b - 1], outputLocation: out + '.tmp.mp4', browserExecutable, chromiumOptions, concurrency: 4, onProgress: ({progress}) => {
+    const p = Math.floor(progress * 20);
+    if (p !== globalThis.__lastP) {
+      globalThis.__lastP = p;
+      console.log(`progress ${a}-${b} ${Math.round(progress * 100)}% ${new Date().toISOString()}`);
+    }
+  }});
   fs.renameSync(out + '.tmp.mp4', out);
   console.log(`seg ${a}-${b} ${new Date().toISOString()}`);
 }
