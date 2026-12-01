@@ -73,7 +73,7 @@ const stoneGeo = () => {
   return g;
 };
 // 反った屋根：四角すいの下の縁を外へはね上げる
-const roofGeo = (w: number, d: number, h: number) => {
+export const roofGeo = (w: number, d: number, h: number) => {
   const g = new THREE.ConeGeometry(1, 1, 4, 3, true);
   g.rotateY(Math.PI / 4);
   const p = g.attributes.position as THREE.BufferAttribute;

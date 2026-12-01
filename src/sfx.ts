@@ -809,3 +809,22 @@ export const SFX_AI: {at: number; file: string; vol?: number; dur?: number}[] = 
   {at: 1006 + 150, file: 'pop', vol: 0.3, dur: 10},
   {at: 1006 + 220, file: 'ding', vol: 0.4, dur: 25},
 ];
+
+// もしも福岡県が無くなったら？（ショート）
+export const SFX_FK: {at: number; file: string; vol?: number; dur?: number}[] = [
+  {at: 0, file: 'rumble', vol: 0.45, dur: 60},
+  {at: 22, file: 'whoosh', vol: 0.45, dur: 25},
+  {at: 40, file: 'glass', vol: 0.3, dur: 30},
+  {at: 66 + 106, file: 'ding', vol: 0.3, dur: 25},
+  {at: 276 + 100, file: 'rumble', vol: 0.4, dur: 80},
+  {at: 276 + 130, file: 'boom', vol: 0.3, dur: 40},
+  {at: 496 + 20, file: 'wind', vol: 0.25, dur: 120},
+  {at: 496 + 90, file: 'whoosh', vol: 0.35, dur: 25},
+  {at: 676 + 80, file: 'pop', vol: 0.25, dur: 10},
+  {at: 676 + 94, file: 'pop', vol: 0.25, dur: 10},
+  {at: 676 + 108, file: 'pop', vol: 0.25, dur: 10},
+  {at: 676 + 122, file: 'pop', vol: 0.25, dur: 10},
+  {at: 876 + 90, file: 'glass', vol: 0.3, dur: 30},
+  {at: 1066 + 10, file: 'wind', vol: 0.25, dur: 280},
+  {at: 1066 + 206, file: 'ding', vol: 0.35, dur: 25},
+];

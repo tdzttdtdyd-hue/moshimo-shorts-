@@ -55,3 +55,6 @@ out/os/video_noaudio.mp4
 out/ai/check/
 out/ai/*.wav
 out/ai/video_noaudio.mp4
+out/fk/check/
+out/fk/*.wav
+out/fk/video_noaudio.mp4
