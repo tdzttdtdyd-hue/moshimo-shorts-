@@ -39,8 +39,8 @@ const E = {
   d: camOver(129, 31.5, 1.15, 7, 40),
   w0: camOver(123.6, 26.2, 0.2, 4, 40),
   w1: camOver(123.3, 25.6, 0.14, 3, 40),
-  r0: camOver(127.9, 27.0, 0.15, 2.4, 40),
-  r1: camOver(127.85, 26.85, 0.125, 2.0, 40),
+  r0: camOver(128.4, 27.4, 0.2, 3, 40),
+  r1: camOver(127.6, 26.5, 0.12, 2, 40),
 };
 const ok = {set: 'oki' as const, clouds: 0.15};
 
@@ -194,10 +194,16 @@ export const S5: React.FC = () => <Tall><AirportShot d={dur('s5_airport')} /></T
 // サンゴ礁：本島のまわりの浅い海ごと消える
 export const S6: React.FC = () => (
   <Tall fov={1}>
-    <EarthView d={dur('s6_reef')} keys={camMove(E.r0, E.r1)} look={() => ({...ok, gone: 1, clouds: 0.1})} dim={0.2} extra={(f, spin) => <OkiIslands spin={spin} gone={sm((f - 60) / 110)} ex={1} reef={1.6} />} />
+    <EarthView d={dur('s6_reef')} keys={camMove(E.r0, E.r1)} look={(f) => ({...ok, gone: 1, clouds: 0.25, cloudShift: -f * 0.0002})} dim={0.2} extra={(f, spin) => <OkiIslands spin={spin} gone={sm((f - 60) / 110)} ex={1} reef={1.6} />} />
   </Tall>
 );
-export const S7: React.FC = () => <Tall><BaseShot d={dur('s7_base')} vanishAt={40} /></Tall>;
+export const S7: React.FC = () => (
+  <Tall>
+    <Push d={dur('s7_base')} to={1.3}>
+      <BaseShot d={dur('s7_base')} vanishAt={40} />
+    </Push>
+  </Tall>
+);
 
 // ---------- オチ：テレビの天気予報 ----------
 const Icon: React.FC<{kind: 'sun' | 'cloud' | 'rain'; size?: number}> = ({kind, size = 64}) => (
@@ -230,9 +236,9 @@ const CITIES: {name: string; lon: number; lat: number; k: 'sun' | 'cloud' | 'rai
 export const S8: React.FC = () => {
   const f = useCurrentFrame();
   const d = dur('s8_end');
-  const keys = camMove(camOver(135.9, 33.4, 0.86, 3, 40), camOver(135.8, 33.3, 0.82, 3, 40))(d);
+  const keys = camMove(camOver(136.2, 33.6, 0.9, 3, 40), camOver(135.6, 33.2, 0.78, 3, 40))(d);
   // 左下の枠に寄っていく
-  const z = 1 + 0.8 * sm((f - 120) / 70);
+  const z = 1 + 0.8 * sm((f - 120) / 70) + 0.0015 * Math.max(0, f - 190);
   const hl = f > 60 && f < 126 ? 0.5 + 0.5 * Math.abs(Math.sin((f - 60) * 0.12)) : 0;
   const BOX = {x: 34, y: 1000, w: 220, h: 220};
   return (
@@ -244,7 +250,7 @@ export const S8: React.FC = () => {
       <div style={{position: 'absolute', left: 70, top: 300, padding: '10px 28px', background: 'linear-gradient(90deg,#1858b8,#2a7ae0)', borderRadius: 10, fontFamily: SANS, fontWeight: 900, fontSize: 44, color: '#fff', boxShadow: '0 6px 20px rgba(0,0,0,0.35)'}}>あすの天気</div>
       {CITIES.map((c, i) => {
         const p = project(keys, f, surf(c.lon, c.lat, SPIN_JP, 1.002), 1080, 1920);
-        const k = sm((f - 4 - i * 3) / 10);
+        const k = sm((f - 4 - i * 3) / 10) * (1 - sm((f - 116) / 20));
         return (
           <div key={c.name} data-telop="wx" style={{position: 'absolute', left: p.x - 80, top: p.y - 62, width: 160, display: 'flex', flexDirection: 'column', alignItems: 'center', opacity: k, transform: `scale(${0.8 + 0.2 * k})`, fontFamily: SANS}}>
             <Icon kind={c.k} size={78} />
@@ -259,9 +265,9 @@ export const S8: React.FC = () => {
         <svg width={BOX.w} height={BOX.h} style={{position: 'absolute', inset: 0}}>
           {Array.from({length: 7}).map((_, i) => {
             const y = 40 + i * 44;
-            const ph = f * 0.06 + i;
-            const dd = Array.from({length: 12}).map((__, j) => `${j === 0 ? 'M' : 'L'}${j * 30} ${y + Math.sin(ph + j * 0.8) * 5}`).join(' ');
-            return <path key={i} d={dd} stroke="rgba(255,255,255,0.18)" strokeWidth={2} fill="none" />;
+            const ph = f * 0.1 + i;
+            const dd = Array.from({length: 12}).map((__, j) => `${j === 0 ? 'M' : 'L'}${j * 30} ${y + Math.sin(ph + j * 0.8) * 9}`).join(' ');
+            return <path key={i} d={dd} stroke="rgba(255,255,255,0.26)" strokeWidth={2} fill="none" />;
           })}
         </svg>
         <div style={{position: 'absolute', left: 0, top: 0, padding: '4px 14px', background: 'rgba(255,255,255,0.92)', borderBottomRightRadius: 10, fontFamily: SANS, fontWeight: 900, fontSize: 24, color: '#1a3a6a'}}>沖縄</div>
