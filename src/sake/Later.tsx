@@ -36,7 +36,7 @@ export const SHOTS_LATER = (L: (c: string, i: number) => number, CH: Any, K: Any
     {from: L('c2', 5), to: L('c2', 6), render: (d: number) => <VineyardShot d={d} wither={0} />},
     {from: L('c2', 6), to: L('c2', 7), render: (d: number) => <DistilleryShot d={d} stopAt={110} />},
     {from: L('c2', 7), to: L('c2', 9), render: (d: number) => <SakeKuraShot d={d} shutter={L('c2', 8) - L('c2', 7) + 80} />},
-    {from: L('c2', 9), to: L('c2', 10), render: (d: number) => <YataiShot d={d} offAt={40} />},
+    {from: L('c2', 9), to: L('c2', 10), render: (d: number) => <K.IzakayaShot d={d} dark={0.55} />},
     {from: L('c2', 10), to: L('c2', 13), render: (d: number) => <WithOverlay bg={<GovShot d={d} vanishAt={99999} />} over={(f: number) => <BigNumber label="日本の酒税（令和6年度）" value={11163} unit="億円" sub="約1兆1000億円が、まるごと消える" k={kIn(f, L('c2', 11) - L('c2', 10), 40)} x={1150} y={110} />} />},
     {from: L('c2', 13), to: L('c2', 15), render: (d: number) => <BreweryShot d={d} />},
     {from: L('c2', 15), to: CH.c3.start, render: (d: number) => <VineyardShot d={d} wither={0.85} aerial />},
