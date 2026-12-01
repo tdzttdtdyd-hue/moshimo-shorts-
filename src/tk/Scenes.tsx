@@ -199,7 +199,7 @@ const PIN = (x: number, y: number, top: string, name: string, k: number, strike:
     <div key={name} style={{position: 'absolute', left: x, top: y, opacity: k}}>
       <div style={{position: 'absolute', left: -11, top: -11, width: 22, height: 22, borderRadius: 11, background: strike > 0.5 ? '#ff4a3a' : '#fff', boxShadow: '0 0 16px rgba(255,255,255,0.8)'}} />
       <div style={{position: 'absolute', left: -3, bottom: 11, width: 6, height: 120 * k, background: '#fff'}} />
-      <div data-telop="tag" style={{position: 'absolute', left: -140, bottom: 130 * k + 4, width: 280, textAlign: 'center', background: 'rgba(10,14,24,0.82)', border: '2px solid rgba(255,255,255,0.6)', borderRadius: 14, padding: '8px 0 10px', fontFamily: SANS, color: '#fff'}}>
+      <div data-telop="tag" style={{position: 'absolute', left: Math.max(70, Math.min(1080 - 165 - 280, x - 140)) - x, bottom: 130 * k + 4, width: 280, textAlign: 'center', background: 'rgba(10,14,24,0.82)', border: '2px solid rgba(255,255,255,0.6)', borderRadius: 14, padding: '8px 0 10px', fontFamily: SANS, color: '#fff'}}>
         <div style={{fontSize: 26, fontWeight: 700, color}}>{top}</div>
         <div style={{fontSize: 40, fontWeight: 900, position: 'relative', display: 'inline-block'}}>
           {name}
@@ -238,7 +238,8 @@ export const S6: React.FC = () => {
   const keys = camMove(camOver(138.2, 33.8, 0.85, 3, 40), camOver(135.9, 33.6, 0.42, 3, 40))(d);
   // 前半は日本全体、京都の場面で寄る
   const zk = sm((f - 200) / 80);
-  const kk: CamKey[] = [keys[0], {...keys[0], f: 200}, {...keys[1], f: 290}];
+  const mid = camOver(137.6, 33.6, 0.76, 3, 40);
+  const kk: CamKey[] = [keys[0], {f: 200, ...mid, ease: LIN}, {...keys[1], f: 290}, {...camOver(135.85, 33.75, 0.36, 3, 40), f: d, ease: LIN}];
   const pT = project(kk, f, surf(139.69, 35.69, SPIN_JP, 1.002), 1080, 1920);
   const gone = sm((f - 40) / 30);
   const q = (k: string, i: number) => {
