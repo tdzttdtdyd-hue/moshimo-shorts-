@@ -1,11 +1,23 @@
 import React from 'react';
+import {VineyardShot, DistilleryShot, SakeKuraShot} from './Industry';
+import {YataiShot} from '../fk/Yatai';
+import {GovShot} from '../tk/Scenes';
 // 第2章以降のショット（できたものから差し替える）
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 export const SHOTS_LATER = (L: (c: string, i: number) => number, CH: Any, K: Any) => {
-  const {AlleyShot, EmptyGlassShot, HospitalShot, BottleRowShot} = K;
+  const {AlleyShot, EmptyGlassShot, HospitalShot, BottleRowShot, WithOverlay, TimeStamp, kIn, CARD, BigNumber, Chips, NewsGlobeShot, BreweryShot} = K;
   return [
-    {from: CH.c2.start, to: CH.c3.start, render: (d: number) => <BottleRowShot d={d} />},
+    // ========== 第2章 世界経済に大打撃 ==========
+    {from: CH.c2.start, to: L('c2', 2), render: (d: number) => <WithOverlay bg={<NewsGlobeShot d={d} arcs />} over={(f: number) => <TimeStamp text="禁止から1か月" k={kIn(f, CARD + 4)} />} />},
+    {from: L('c2', 2), to: L('c2', 5), render: (d: number) => <WithOverlay bg={<NewsGlobeShot d={d} arcs />} over={(f: number) => <Chips items={['農業', '製造', '物流', '飲食', '観光']} k={kIn(f, L('c2', 3) - L('c2', 2), 50)} y={110} />} />},
+    {from: L('c2', 5), to: L('c2', 6), render: (d: number) => <VineyardShot d={d} wither={0} />},
+    {from: L('c2', 6), to: L('c2', 7), render: (d: number) => <DistilleryShot d={d} stopAt={110} />},
+    {from: L('c2', 7), to: L('c2', 9), render: (d: number) => <SakeKuraShot d={d} shutter={L('c2', 8) - L('c2', 7) + 80} />},
+    {from: L('c2', 9), to: L('c2', 10), render: (d: number) => <YataiShot d={d} offAt={40} />},
+    {from: L('c2', 10), to: L('c2', 13), render: (d: number) => <WithOverlay bg={<GovShot d={d} vanishAt={99999} />} over={(f: number) => <BigNumber label="日本の酒税（令和6年度）" value={11163} unit="億円" sub="約1兆1000億円が、まるごと消える" k={kIn(f, L('c2', 11) - L('c2', 10), 40)} x={1150} y={110} />} />},
+    {from: L('c2', 13), to: L('c2', 15), render: (d: number) => <BreweryShot d={d} />},
+    {from: L('c2', 15), to: CH.c3.start, render: (d: number) => <VineyardShot d={d} wither={0.85} aerial />},
     {from: CH.c3.start, to: CH.c4.start, render: (d: number) => <HospitalShot d={d} mode="care" />},
     {from: CH.c4.start, to: CH.c5.start, render: (d: number) => <AlleyShot d={d} />},
     {from: CH.c5.start, to: CH.c6.start, render: (d: number) => <BottleRowShot d={d} />},

@@ -39,7 +39,7 @@ export const BreweryShot: React.FC<{d: number; stopAt?: number}> = ({d, stopAt})
         </mesh>
         {/* 発酵タンクの列 */}
         {Array.from({length: 7}).map((_, i) => (
-          <group key={i} position={[-9 + i * 3, 0, -6]}>
+          <group key={i} position={[-9 + i * 3, 1.3, -6]}>
             <mesh geometry={tankGeo}>
               <meshStandardMaterial color="#d8dce2" metalness={0.45} roughness={0.28} emissive="#20242a" emissiveIntensity={0.3} />
             </mesh>
@@ -51,8 +51,8 @@ export const BreweryShot: React.FC<{d: number; stopAt?: number}> = ({d, stopAt})
             ))}
             {/* 脚とバルブ */}
             {[0, 1, 2].map((k) => (
-              <mesh key={k} position={[Math.cos(k * 2.1) * 0.7, 0.3, Math.sin(k * 2.1) * 0.7]}>
-                <cylinderGeometry args={[0.05, 0.05, 0.6, 8]} />
+              <mesh key={k} position={[Math.cos(k * 2.1) * 0.85, -0.25, Math.sin(k * 2.1) * 0.85]}>
+                <cylinderGeometry args={[0.05, 0.05, 2.6, 8]} />
                 <meshStandardMaterial color="#8a9098" metalness={0.8} />
               </mesh>
             ))}
@@ -63,7 +63,7 @@ export const BreweryShot: React.FC<{d: number; stopAt?: number}> = ({d, stopAt})
           </group>
         ))}
         {/* 配管 */}
-        {[5.6, 6.0].map((y, k) => (
+        {[6.9, 7.3].map((y, k) => (
           <mesh key={y} position={[0, y, -6 + k * 0.4]} rotation={[0, 0, Math.PI / 2]}>
             <cylinderGeometry args={[0.1, 0.1, 30, 12]} />
             <meshStandardMaterial color={k ? '#b8bcc2' : '#c87a3a'} metalness={0.85} roughness={0.3} />
