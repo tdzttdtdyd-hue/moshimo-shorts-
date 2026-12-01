@@ -707,3 +707,20 @@ export const SFX_HKS: {at: number; file: string; vol?: number; dur?: number}[] =
   {at: 1316 + 116, file: 'whoosh', vol: 0.4, dur: 25},
   {at: 1316 + 124, file: 'hit', vol: 0.35, dur: 10},
 ];
+
+// もしも沖縄県が消えたら？（ショート）
+export const SFX_OKI: {at: number; file: string; vol?: number; dur?: number}[] = [
+  {at: 0, file: 'rumble', vol: 0.45, dur: 60},
+  {at: 22, file: 'whoosh', vol: 0.45, dur: 25},
+  {at: 40, file: 'glass', vol: 0.3, dur: 30},
+  {at: 66 + 102, file: 'ding', vol: 0.3, dur: 25},
+  {at: 266 + 8, file: 'pop', vol: 0.35, dur: 10},
+  {at: 266 + 100, file: 'hit', vol: 0.3, dur: 10},
+  {at: 436 + 10, file: 'pop', vol: 0.3, dur: 10},
+  {at: 436 + 106, file: 'pop', vol: 0.3, dur: 10},
+  {at: 806 + 10, file: 'ding', vol: 0.35, dur: 25},
+  {at: 976 + 60, file: 'whoosh', vol: 0.3, dur: 25},
+  {at: 1176 + 40, file: 'whoosh', vol: 0.3, dur: 25},
+  {at: 1336 + 4, file: 'ding', vol: 0.3, dur: 25},
+  {at: 1336 + 124, file: 'whoosh', vol: 0.4, dur: 25},
+];
