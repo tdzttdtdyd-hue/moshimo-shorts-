@@ -786,3 +786,26 @@ export const SFX_OS: {at: number; file: string; vol?: number; dur?: number}[] = 
   {at: 1016 + 150, file: 'pop', vol: 0.3, dur: 10},
   {at: 1016 + 216, file: 'ding', vol: 0.4, dur: 25},
 ];
+
+// もしも愛知県が無くなったら？（ショート）
+export const SFX_AI: {at: number; file: string; vol?: number; dur?: number}[] = [
+  {at: 0, file: 'rumble', vol: 0.45, dur: 60},
+  {at: 22, file: 'whoosh', vol: 0.45, dur: 25},
+  {at: 40, file: 'glass', vol: 0.3, dur: 30},
+  {at: 66 + 106, file: 'ding', vol: 0.3, dur: 25},
+  {at: 276 + 106, file: 'whoosh', vol: 0.4, dur: 25},
+  {at: 476 + 120, file: 'hit', vol: 0.3, dur: 10},
+  {at: 656 + 80, file: 'pop', vol: 0.3, dur: 10},
+  {at: 656 + 105, file: 'pop', vol: 0.3, dur: 10},
+  {at: 656 + 130, file: 'pop', vol: 0.3, dur: 10},
+  {at: 836 + 64, file: 'whoosh', vol: 0.4, dur: 25},
+  {at: 836 + 70, file: 'glass', vol: 0.25, dur: 30},
+  {at: 1006 + 12, file: 'hit', vol: 0.3, dur: 10},
+  {at: 1006 + 30, file: 'hit', vol: 0.3, dur: 10},
+  {at: 1006 + 48, file: 'hit', vol: 0.3, dur: 10},
+  {at: 1006 + 66, file: 'hit', vol: 0.3, dur: 10},
+  {at: 1006 + 130, file: 'pop', vol: 0.3, dur: 10},
+  {at: 1006 + 140, file: 'pop', vol: 0.3, dur: 10},
+  {at: 1006 + 150, file: 'pop', vol: 0.3, dur: 10},
+  {at: 1006 + 220, file: 'ding', vol: 0.4, dur: 25},
+];
