@@ -58,3 +58,9 @@ out/ai/video_noaudio.mp4
 out/fk/check/
 out/fk/*.wav
 out/fk/video_noaudio.mp4
+out/sake/patch/
+out/sake/parts/
+out/sake/*.wav
+out/sake/raw.mp4
+out/sake/check/
+out/sake/video_noaudio.mp4
