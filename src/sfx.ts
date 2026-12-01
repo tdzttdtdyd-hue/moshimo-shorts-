@@ -724,3 +724,24 @@ export const SFX_OKI: {at: number; file: string; vol?: number; dur?: number}[] =
   {at: 1336 + 4, file: 'ding', vol: 0.3, dur: 25},
   {at: 1336 + 124, file: 'whoosh', vol: 0.4, dur: 25},
 ];
+
+// もしも東京都が無くなったら？（ショート）
+export const SFX_TK: {at: number; file: string; vol?: number; dur?: number}[] = [
+  {at: 0, file: 'rumble', vol: 0.45, dur: 60},
+  {at: 22, file: 'whoosh', vol: 0.45, dur: 25},
+  {at: 40, file: 'glass', vol: 0.3, dur: 30},
+  {at: 66 + 102, file: 'ding', vol: 0.3, dur: 25},
+  {at: 266 + 124, file: 'whoosh', vol: 0.4, dur: 25},
+  {at: 266 + 130, file: 'glass', vol: 0.25, dur: 30},
+  {at: 496 + 60, file: 'whoosh', vol: 0.35, dur: 25},
+  {at: 666 + 30, file: 'hit', vol: 0.25, dur: 10},
+  {at: 666 + 48, file: 'hit', vol: 0.25, dur: 10},
+  {at: 666 + 66, file: 'hit', vol: 0.25, dur: 10},
+  {at: 836 + 150, file: 'pop', vol: 0.3, dur: 10},
+  {at: 836 + 165, file: 'pop', vol: 0.3, dur: 10},
+  {at: 1066 + 40, file: 'whoosh', vol: 0.3, dur: 25},
+  {at: 1066 + 120, file: 'pop', vol: 0.3, dur: 10},
+  {at: 1066 + 130, file: 'pop', vol: 0.3, dur: 10},
+  {at: 1066 + 140, file: 'pop', vol: 0.3, dur: 10},
+  {at: 1066 + 206, file: 'ding', vol: 0.4, dur: 25},
+];

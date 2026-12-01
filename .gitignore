@@ -43,3 +43,6 @@ out/hks/video_noaudio.mp4
 out/oki/check/
 out/oki/*.wav
 out/oki/video_noaudio.mp4
+out/tk/check/
+out/tk/*.wav
+out/tk/video_noaudio.mp4

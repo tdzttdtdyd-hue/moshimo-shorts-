@@ -4,8 +4,8 @@ import {continueRender, delayRender, staticFile} from 'remotion';
 import {V3} from '../lib/anim';
 
 // ---------- 画像の読み込み：3D を描く前に全部読み終えておく ----------
-const FILES = ['tex/earth/day.jpg', 'tex/earth/night.jpg', 'tex/earth/water.png', 'tex/earth/clouds_g.png', 'tex/earth/day_nohk.jpg', 'tex/earth/night_nohk.jpg', 'tex/earth/water_nohk.png', 'tex/earth/hk_mask.png', 'tex/earth/day_nooki.jpg', 'tex/earth/night_nooki.jpg', 'tex/earth/water_nooki.png', 'tex/earth/oki_mask.png'];
-const NON_SRGB = new Set(['tex/earth/water.png', 'tex/earth/clouds_g.png', 'tex/earth/water_nohk.png', 'tex/earth/hk_mask.png', 'tex/earth/water_nooki.png', 'tex/earth/oki_mask.png']);
+const FILES = ['tex/earth/day.jpg', 'tex/earth/night.jpg', 'tex/earth/water.png', 'tex/earth/clouds_g.png', 'tex/earth/day_nohk.jpg', 'tex/earth/night_nohk.jpg', 'tex/earth/water_nohk.png', 'tex/earth/hk_mask.png', 'tex/earth/day_nooki.jpg', 'tex/earth/night_nooki.jpg', 'tex/earth/water_nooki.png', 'tex/earth/oki_mask.png', 'tex/earth/day_notk.jpg', 'tex/earth/night_notk.jpg', 'tex/earth/water_notk.png', 'tex/earth/tk_mask.png'];
+const NON_SRGB = new Set(['tex/earth/water.png', 'tex/earth/clouds_g.png', 'tex/earth/water_nohk.png', 'tex/earth/hk_mask.png', 'tex/earth/water_nooki.png', 'tex/earth/oki_mask.png', 'tex/earth/water_notk.png', 'tex/earth/tk_mask.png']);
 const cache: Record<string, THREE.Texture> = {};
 let loading: Promise<void> | null = null;
 const loadAll = () => {
@@ -146,10 +146,10 @@ void main(){
   gl_FragColor = vec4(c * rim * lit * uStr, rim * lit * uStr);
 }`;
 
-export type HkLook = {sun: V3; spin: number; gone?: number; flash?: number; nightK?: number; dim?: number; cloudShift?: number; clouds?: number; set?: 'hk' | 'oki'};
+export type HkLook = {sun: V3; spin: number; gone?: number; flash?: number; nightK?: number; dim?: number; cloudShift?: number; clouds?: number; set?: 'hk' | 'oki' | 'tk'};
 // 地球（傾きなし：北が真上）。gone=1 で北海道が消えた地球
 export const HkEarth: React.FC<HkLook & {children?: React.ReactNode}> = ({sun, spin, gone = 0, flash = 0, nightK = 1, dim = 1, cloudShift = 0, clouds = 1, set = 'hk', children}) => {
-  const sx = set === 'oki' ? 'nooki' : 'nohk';
+  const sx = {hk: 'nohk', oki: 'nooki', tk: 'notk'}[set];
   const ready = FILES.every((f) => !!cache[f]);
   const mats = useMemo(() => {
     const surfM = new THREE.ShaderMaterial({
@@ -162,7 +162,7 @@ export const HkEarth: React.FC<HkLook & {children?: React.ReactNode}> = ({sun, s
         uDay2: {value: tex(`day_${sx}.jpg`)},
         uNight2: {value: tex(`night_${sx}.jpg`)},
         uWater2: {value: tex(`water_${sx}.png`)},
-        uMask: {value: tex(set === 'oki' ? 'oki_mask.png' : 'hk_mask.png')},
+        uMask: {value: tex({hk: 'hk_mask.png', oki: 'oki_mask.png', tk: 'tk_mask.png'}[set])},
         uSun: {value: new THREE.Vector3()},
         uNightK: {value: 1},
         uDim: {value: 1},

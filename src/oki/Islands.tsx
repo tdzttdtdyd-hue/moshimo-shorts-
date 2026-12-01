@@ -39,17 +39,18 @@ const sm = (t: number) => {
 };
 
 // gone：0→1 で島がひとつずつ光って消える。flash：赤く光る強さ。ex：大きさの強調
-export const OkiIslands: React.FC<{spin: number; gone?: number; flash?: number; ex?: number; reef?: number}> = ({spin, gone = 0, flash = 0, ex = 1.6, reef = 1}) => {
+export type Isle = {name: string; lon: number; lat: number; len: number; wid: number; deg: number};
+export const OkiIslands: React.FC<{spin: number; gone?: number; flash?: number; ex?: number; reef?: number; list?: Isle[]; landColor?: string}> = ({spin, gone = 0, flash = 0, ex = 1.6, reef = 1, list = ISLANDS, landColor = '#8fb055'}) => {
   const geo = useMemo(() => new THREE.CircleGeometry(1, 40), []);
-  const items = useMemo(() => ISLANDS.map((it, i) => ({...it, ...frame(it.lon, it.lat, it.deg), order: (i * 7) % ISLANDS.length})), []);
+  const items = useMemo(() => list.map((it, i) => ({...it, ...frame(it.lon, it.lat, it.deg), order: (i * 7) % list.length})), [list]);
   return (
     <group rotation={[0, spin, 0]}>
       {items.map((it, i) => {
-        const t = sm(gone * 1.6 - (it.order / ISLANDS.length) * 0.6);
+        const t = sm(gone * 1.6 - (it.order / list.length) * 0.6);
         if (t >= 1) return null;
         const a = ((it.len / 2) * ex) / R, b = ((it.wid / 2) * ex) / R;
         const glow = Math.sin(t * Math.PI);
-        const land = new THREE.Color('#8fb055').lerp(new THREE.Color('#ff3a2a'), flash * 0.9).lerp(new THREE.Color('#fff0c0'), glow);
+        const land = new THREE.Color(landColor).lerp(new THREE.Color('#ff3a2a'), flash * 0.9).lerp(new THREE.Color('#fff0c0'), glow);
         const s = 1 - t * 0.85;
         return (
           <group key={i} position={it.n.clone().multiplyScalar(1.0016)} quaternion={it.q}>
