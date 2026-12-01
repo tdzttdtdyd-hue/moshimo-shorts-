@@ -2,6 +2,7 @@ import React from 'react';
 import {VineyardShot, DistilleryShot, SakeKuraShot} from './Industry';
 import {YataiShot} from '../fk/Yatai';
 import {GovShot} from '../tk/Scenes';
+import {LiverShot, AmbulanceShot} from './Health';
 // 第2章以降のショット（できたものから差し替える）
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -18,7 +19,12 @@ export const SHOTS_LATER = (L: (c: string, i: number) => number, CH: Any, K: Any
     {from: L('c2', 10), to: L('c2', 13), render: (d: number) => <WithOverlay bg={<GovShot d={d} vanishAt={99999} />} over={(f: number) => <BigNumber label="日本の酒税（令和6年度）" value={11163} unit="億円" sub="約1兆1000億円が、まるごと消える" k={kIn(f, L('c2', 11) - L('c2', 10), 40)} x={1150} y={110} />} />},
     {from: L('c2', 13), to: L('c2', 15), render: (d: number) => <BreweryShot d={d} />},
     {from: L('c2', 15), to: CH.c3.start, render: (d: number) => <VineyardShot d={d} wither={0.85} aerial />},
-    {from: CH.c3.start, to: CH.c4.start, render: (d: number) => <HospitalShot d={d} mode="care" />},
+    // ========== 第3章 人類は健康になる？ ==========
+    {from: CH.c3.start, to: L('c3', 3), render: (d: number) => <WithOverlay bg={<HospitalShot d={d} mode="er" />} over={(f: number) => <TimeStamp text="禁止から1年" k={kIn(f, CARD + 4)} />} />},
+    {from: L('c3', 3), to: L('c3', 5), render: (d: number) => <WithOverlay bg={<LiverShot d={d} damage={0} />} over={(f: number) => <BigNumber label="お酒が原因で亡くなる人（世界・年間）" value={260} unit="万人" sub="世界保健機関（WHO）・2019年" k={kIn(f, 10, 40)} x={1150} y={110} />} />},
+    {from: L('c3', 5), to: L('c3', 7), render: (d: number) => <AmbulanceShot d={d} />},
+    {from: L('c3', 7), to: L('c3', 9), render: (d: number) => <LiverShot d={d} damage={1} heal={1} />},
+    {from: L('c3', 9), to: CH.c4.start, render: (d: number) => <WithOverlay bg={<HospitalShot d={d} mode="care" />} over={(f: number) => <K.InfoCard title="急にやめるのは危険なことも" lines={['重い依存症の人には、医療の支えが必要', 'お酒の悩みは医療機関へ']} k={kIn(f, L('c3', 10) - L('c3', 9))} x={70} y={90} w={700} />} />},
     {from: CH.c4.start, to: CH.c5.start, render: (d: number) => <AlleyShot d={d} />},
     {from: CH.c5.start, to: CH.c6.start, render: (d: number) => <BottleRowShot d={d} />},
     {from: CH.c6.start, to: CH.ed.start, render: (d: number) => <BottleRowShot d={d} neon />},

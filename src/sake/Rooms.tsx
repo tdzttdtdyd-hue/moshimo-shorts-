@@ -268,6 +268,11 @@ export const HospitalShot: React.FC<{d: number; mode: 'sanitizer' | 'care' | 'er
             </group>
           </group>
         )}
+        {mode === 'care' && (
+          <group position={[0.6, 0.74, -0.2]} rotation={[-Math.PI / 2, 0, 0]}>
+            <Human position={[0, -0.85, 0]} outfit={{shirt: '#9ab8d0', pants: '#9ab8d0', hair: '#2a2018'}} p={pose({head: -0.2})} />
+          </group>
+        )}
         {mode === 'care' && <Human position={[-0.4, 0, -0.3]} rotation={[0, 0.9, 0]} outfit={{shirt: '#f4f6f8', pants: '#3a6a8a', hair: '#1a1410'}} p={pose({rSh: [0.6, 0.1], rEl: 0.9, head: 0.2})} />}
         {mode === 'er' && <Human position={[0.8, 0, -2 - ((f * 0.03) % 4)]} rotation={[0, Math.PI, 0]} outfit={{shirt: '#3a8a8a', pants: '#3a8a8a', hair: '#1a1410'}} p={walkPose(f * 0.22, 1)} />}
       </Stage>
