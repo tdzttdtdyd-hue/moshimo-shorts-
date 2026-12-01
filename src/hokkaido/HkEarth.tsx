@@ -6,19 +6,22 @@ import {V3} from '../lib/anim';
 // ---------- 画像の読み込み：3D を描く前に全部読み終えておく ----------
 const FILES = ['tex/earth/day.jpg', 'tex/earth/night.jpg', 'tex/earth/water.png', 'tex/earth/clouds_g.png', 'tex/earth/day_nohk.jpg', 'tex/earth/night_nohk.jpg', 'tex/earth/water_nohk.png', 'tex/earth/hk_mask.png', 'tex/earth/day_nooki.jpg', 'tex/earth/night_nooki.jpg', 'tex/earth/water_nooki.png', 'tex/earth/oki_mask.png', 'tex/earth/day_notk.jpg', 'tex/earth/night_notk.jpg', 'tex/earth/water_notk.png', 'tex/earth/tk_mask.png'];
 const NON_SRGB = new Set(['tex/earth/water.png', 'tex/earth/clouds_g.png', 'tex/earth/water_nohk.png', 'tex/earth/hk_mask.png', 'tex/earth/water_nooki.png', 'tex/earth/oki_mask.png', 'tex/earth/water_notk.png', 'tex/earth/tk_mask.png']);
+// 日本まわりの高解像度（約1km）：NASA GIBS の衛星画像から scripts/make-japan-tex.py で作る
+export const JP_BOX = {lon0: 118, lon1: 158, lat0: 18, lat1: 48};
+const jpFiles = (sets: string[]) => ['tex/earth/jp_day.jpg', 'tex/earth/jp_night.jpg', 'tex/earth/jp_aux.png', ...sets.flatMap((k) => [`tex/earth/jp_day_${k}.jpg`, `tex/earth/jp_night_${k}.jpg`, `tex/earth/jp_aux_${k}.png`])];
 const cache: Record<string, THREE.Texture> = {};
 let loading: Promise<void> | null = null;
-const loadAll = () => {
+const loadAll = (sets: string[]) => {
   if (loading) return loading;
   loading = Promise.all(
-    FILES.map(
+    [...FILES, ...jpFiles(sets)].map(
       (file) =>
         new Promise<void>((res) => {
           const img = new Image();
           img.crossOrigin = 'anonymous';
           img.onload = () => {
             const t = new THREE.Texture(img);
-            if (!NON_SRGB.has(file)) t.colorSpace = THREE.SRGBColorSpace;
+            if (!NON_SRGB.has(file) && !file.endsWith('.png')) t.colorSpace = THREE.SRGBColorSpace;
             t.anisotropy = 8;
             t.needsUpdate = true;
             cache[file] = t;
@@ -31,10 +34,12 @@ const loadAll = () => {
   ).then(() => undefined);
   return loading;
 };
-export const PreloadHk: React.FC = () => {
+// sets：高解像度の「消えた版」を読み込む地域（メモリ節約のため使うものだけ）
+export const PreloadHk: React.FC<{sets?: ('hk' | 'oki' | 'tk')[]}> = ({sets = ['hk']}) => {
   const [h] = React.useState(() => delayRender('hokkaido textures'));
   React.useEffect(() => {
-    loadAll().then(() => continueRender(h));
+    loadAll(sets).then(() => continueRender(h));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [h]);
   return null;
 };
@@ -78,6 +83,7 @@ void main(){ vUv = uv; vN = normalize(mat3(modelMatrix) * normal); vec4 w = mode
 const FS = `
 uniform sampler2D uDay; uniform sampler2D uNight; uniform sampler2D uWater;
 uniform sampler2D uDay2; uniform sampler2D uNight2; uniform sampler2D uWater2; uniform sampler2D uMask;
+uniform sampler2D uRDay; uniform sampler2D uRNight; uniform sampler2D uRAux; uniform sampler2D uRDay2; uniform sampler2D uRNight2; uniform sampler2D uRAux2; uniform vec4 uBox; uniform float uHasR; uniform float uSpec;
 uniform vec3 uSun; uniform float uNightK; uniform float uDim; uniform float uGone; uniform float uFlash; uniform float uIce; uniform float uTime;
 varying vec2 vUv; varying vec3 vN; varying vec3 vW;
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -91,15 +97,27 @@ void main(){
   // 消え方：細かいノイズにそって、ばらばらに海へ変わる
   float nz = vnoise(vUv * vec2(2600.0, 1300.0)) * 0.6 + vnoise(vUv * vec2(700.0, 350.0)) * 0.4;
   float gone = clamp((uGone * 1.25 - nz) * 7.0, 0.0, 1.0);
-  float edge = m * (1.0 - abs(gone * 2.0 - 1.0)) * step(0.001, uGone) * step(uGone, 0.999);
   vec3 day = mix(texture2D(uDay, vUv).rgb, texture2D(uDay2, vUv).rgb, gone);
   vec3 night = mix(texture2D(uNight, vUv).rgb, texture2D(uNight2, vUv).rgb, gone);
   float water = mix(texture2D(uWater, vUv).r, texture2D(uWater2, vUv).r, gone);
+  // 日本まわりは高解像度の画像に差し替え（境目はなじませる）
+  vec2 ll = vec2(vUv.x * 360.0 - 180.0, vUv.y * 180.0 - 90.0);
+  vec2 ruv = vec2((ll.x - uBox.x) / (uBox.y - uBox.x), (ll.y - uBox.z) / (uBox.w - uBox.z));
+  float rw = uHasR * smoothstep(0.0, 0.03, min(ruv.x, 1.0 - ruv.x)) * smoothstep(0.0, 0.03, min(ruv.y, 1.0 - ruv.y));
+  if (rw > 0.0) {
+    vec2 rc = clamp(ruv, 0.0, 1.0);
+    vec4 a1 = texture2D(uRAux, rc); vec4 a2 = texture2D(uRAux2, rc);
+    day = mix(day, mix(texture2D(uRDay, rc).rgb, texture2D(uRDay2, rc).rgb, gone), rw);
+    night = mix(night, mix(texture2D(uRNight, rc).rgb, texture2D(uRNight2, rc).rgb, gone), rw);
+    water = mix(water, 1.0 - mix(a1.r, a2.r, gone), rw);
+    m = mix(m, a2.g, rw);
+  }
+  float edge = m * (1.0 - abs(gone * 2.0 - 1.0)) * step(0.001, uGone) * step(uGone, 0.999);
   float k = smoothstep(-0.12, 0.22, d);
   vec3 lit = day * (0.02 + max(d, 0.0) * 1.15);
   vec3 v = normalize(cameraPosition - vW);
   vec3 h = normalize(l + v);
-  float sp = pow(max(dot(n, h), 0.0), 260.0) * water * 0.22;
+  float sp = pow(max(dot(n, h), 0.0), 260.0) * water * 0.22 * uSpec;
   lit += vec3(1.0, 0.92, 0.78) * sp * k;
   vec3 nightCol = night * vec3(1.0, 0.82, 0.55) * 1.5 * uNightK;
   vec3 col = mix(nightCol, lit, k);
@@ -146,11 +164,12 @@ void main(){
   gl_FragColor = vec4(c * rim * lit * uStr, rim * lit * uStr);
 }`;
 
-export type HkLook = {sun: V3; spin: number; gone?: number; flash?: number; nightK?: number; dim?: number; cloudShift?: number; clouds?: number; set?: 'hk' | 'oki' | 'tk'};
+export type HkLook = {sun: V3; spin: number; gone?: number; flash?: number; nightK?: number; dim?: number; cloudShift?: number; clouds?: number; spec?: number; set?: 'hk' | 'oki' | 'tk'};
 // 地球（傾きなし：北が真上）。gone=1 で北海道が消えた地球
-export const HkEarth: React.FC<HkLook & {children?: React.ReactNode}> = ({sun, spin, gone = 0, flash = 0, nightK = 1, dim = 1, cloudShift = 0, clouds = 1, set = 'hk', children}) => {
+export const HkEarth: React.FC<HkLook & {children?: React.ReactNode}> = ({sun, spin, gone = 0, flash = 0, nightK = 1, dim = 1, cloudShift = 0, clouds = 1, spec = 1, set = 'hk', children}) => {
   const sx = {hk: 'nohk', oki: 'nooki', tk: 'notk'}[set];
   const ready = FILES.every((f) => !!cache[f]);
+  const hasR = !!cache['tex/earth/jp_day.jpg'] && !!cache[`tex/earth/jp_day_${set}.jpg`];
   const mats = useMemo(() => {
     const surfM = new THREE.ShaderMaterial({
       vertexShader: VS,
@@ -163,6 +182,15 @@ export const HkEarth: React.FC<HkLook & {children?: React.ReactNode}> = ({sun, s
         uNight2: {value: tex(`night_${sx}.jpg`)},
         uWater2: {value: tex(`water_${sx}.png`)},
         uMask: {value: tex({hk: 'hk_mask.png', oki: 'oki_mask.png', tk: 'tk_mask.png'}[set])},
+        uRDay: {value: tex('jp_day.jpg')},
+        uRNight: {value: tex('jp_night.jpg')},
+        uRAux: {value: tex('jp_aux.png')},
+        uRDay2: {value: tex(`jp_day_${set}.jpg`)},
+        uRNight2: {value: tex(`jp_night_${set}.jpg`)},
+        uRAux2: {value: tex(`jp_aux_${set}.png`)},
+        uBox: {value: new THREE.Vector4(JP_BOX.lon0, JP_BOX.lon1, JP_BOX.lat0, JP_BOX.lat1)},
+        uHasR: {value: hasR ? 1 : 0},
+        uSpec: {value: 1},
         uSun: {value: new THREE.Vector3()},
         uNightK: {value: 1},
         uDim: {value: 1},
@@ -177,7 +205,7 @@ export const HkEarth: React.FC<HkLook & {children?: React.ReactNode}> = ({sun, s
     const halo = new THREE.ShaderMaterial({vertexShader: VS, fragmentShader: HALO_FS, uniforms: {uSun: {value: new THREE.Vector3()}, uStr: {value: 0.9}}, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.BackSide});
     return {surfM, cloud, atm, halo};
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, set]);
+  }, [ready, set, hasR]);
   const s = new THREE.Vector3(...sun).normalize();
   const u = mats.surfM.uniforms;
   u.uSun.value.copy(s);
@@ -185,6 +213,7 @@ export const HkEarth: React.FC<HkLook & {children?: React.ReactNode}> = ({sun, s
   u.uDim.value = dim;
   u.uGone.value = gone;
   u.uFlash.value = flash;
+  u.uSpec.value = spec;
   mats.cloud.uniforms.uSun.value.copy(s);
   mats.cloud.uniforms.uShift.value = cloudShift;
   mats.cloud.uniforms.uAmt.value = clouds;

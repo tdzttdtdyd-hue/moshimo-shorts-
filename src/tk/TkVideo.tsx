@@ -37,7 +37,7 @@ const HookLine: React.FC = () => {
 export const TkVideo: React.FC<{withSfx?: boolean; withBgm?: boolean}> = ({withSfx = true, withBgm = true}) => (
   <AbsoluteFill style={{background: '#000'}}>
     <FontsTk />
-    <PreloadHk />
+    <PreloadHk sets={['tk']} />
     {SCENES.map((s) => {
       const C = COMPS[s.id];
       return (

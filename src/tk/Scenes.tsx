@@ -23,7 +23,6 @@ const Tall: React.FC<{children: React.ReactNode; fov?: number}> = ({children, fo
     <AbsoluteFill>{children}</AbsoluteFill>
   </StageSize.Provider>
 );
-const TOKYO: Isle[] = [{name: '東京', lon: 139.45, lat: 35.69, len: 80, wid: 26, deg: 90}];
 const FAR: Isle[] = [
   {name: '沖ノ鳥島', lon: 136.08, lat: 20.42, len: 6, wid: 6, deg: 0},
   {name: '南鳥島', lon: 153.98, lat: 24.28, len: 6, wid: 6, deg: 0},
@@ -51,7 +50,6 @@ export const S0: React.FC = () => (
       dim={0.2}
       extra={(f, spin) => (
         <>
-          <OkiIslands spin={spin} list={TOKYO} flash={1 - sm((f - 30) / 20)} gone={sm((f - 22) / 40)} ex={1} reef={0} landColor="#ffd890" />
           {[0, 1].map((i) => {
             const t = ((f + i * 22) % 44) / 44;
             return <SurfaceRing key={i} lon={139.45} lat={35.69} radiusDeg={0.5 + t * 1.6} spin={spin} color="#ff5a40" opacity={(1 - t) * 0.85 * (1 - sm((f - 44) / 18))} width={0.0011} />;
@@ -217,7 +215,7 @@ export const S5: React.FC = () => {
   const pE = project(keys, f, surf(153.98, 24.28, SPIN_JP, 1.002), 1080, 1920);
   return (
     <Tall fov={1}>
-      <EarthView d={d} keys={() => keys} look={() => ({set: 'tk', gone: 1, clouds: 0.2})} dim={0.2} extra={(ff, spin) => <OkiIslands spin={spin} list={FAR} gone={g} ex={5} reef={0.8} />} />
+      <EarthView d={d} keys={() => keys} look={() => ({set: 'tk', gone: 1, clouds: 0.2, spec: 0.3})} dim={0.2} extra={(ff, spin) => <OkiIslands spin={spin} list={FAR} gone={g} ex={3} reef={0.8} />} />
       {PIN(pS.x, pS.y, '日本の最南端', '沖ノ鳥島', sm((f - 10) / 14), sm((f - 150) / 16))}
       {PIN(pE.x, pE.y, '日本の最東端', '南鳥島', sm((f - 30) / 14), sm((f - 165) / 16))}
     </Tall>
@@ -262,7 +260,7 @@ export const S6: React.FC = () => {
   };
   return (
     <Tall fov={1}>
-      <EarthView d={d} keys={() => kk} look={() => ({set: 'tk', gone: 1, clouds: 0})} dim={0.2} />
+      <EarthView d={d} keys={() => kk} look={() => ({set: 'tk', gone: 1, clouds: 0, spec: 0})} dim={0.2} />
       {/* 首都の印（◎）：消えていく */}
       {gone < 1 && (
         <div style={{position: 'absolute', left: pT.x, top: pT.y, opacity: 1 - gone}}>

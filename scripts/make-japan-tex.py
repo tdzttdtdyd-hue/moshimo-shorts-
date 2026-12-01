@@ -1,6 +1,7 @@
 # 日本まわりの高解像度テクスチャ（約1km/ピクセル）を作る
 #   陸と海の形：scripts/data/globe_land_mask.npz（GLOBE 1km 陸地マスク／global-land-mask パッケージ由来）
-#   色：public/tex/earth/day.jpg・night.jpg（全球 4096px）を、陸は陸の色だけ・海は海の色だけで引き伸ばす
+#   色：NASA GIBS の Blue Marble（地形の陰影・海底地形つき）と VIIRS Black Marble（夜の灯り）
+#        scripts/data/gibs/ にタイル（10度×10度、1200px）を置く。取得は scripts/fetch-gibs.sh
 #   出力：public/tex/earth/jp_day.jpg, jp_night.jpg, jp_aux.png（R=陸）
 #         消える版：jp_day_<set>.jpg, jp_night_<set>.jpg, jp_aux_<set>.png（R=残った陸, G=消える範囲）
 import numpy as np
@@ -72,37 +73,43 @@ def fbm():
     return (n - n.mean()) / (n.std() + 1e-6)
 
 
-day = Image.open(D + 'day.jpg').convert('RGB')
-night = Image.open(D + 'night.jpg').convert('RGB')
-dc = split_fill(day, 0.5)
-nc = split_fill(night, 0.3)
-detail = fbm()
-landcol = dc['land'] * (1 + 0.09 * detail[..., None])
-landcol = np.clip(landcol, 0, 255)
-seacol = dc['sea']
-lights_land = nc['land']
-lights_sea = nc['sea']
-sparkle = np.clip(1 + 0.55 * (noise(3, 9) - 0.5) * 2 + 0.25 * (noise(1, 10) - 0.5) * 2, 0.2, 2.0)
+def mosaic(layer):
+    out = np.zeros((H, W, 3), np.uint8)
+    for i in range(4):
+        for j in range(3):
+            t = np.asarray(Image.open(f'scripts/data/gibs/{layer}_{i}_{j}.jpg').convert('RGB'))
+            out[j * 1200:(j + 1) * 1200, i * 1200:(i + 1) * 1200] = t
+    return out
 
 
-def compose(landm, cut=None):
-    lf = nd.gaussian_filter(landm.astype(np.float32), 0.7) if landm.dtype == bool else landm
-    dist = nd.distance_transform_edt(lf < 0.5)  # 海岸からの距離（km くらい）
-    shallow = np.exp(-dist / 5.0)[..., None] * (lf < 0.5)[..., None]
-    sea = seacol * (1 - 0.35 * shallow) + np.array([70, 140, 160], np.float32) * 0.35 * shallow
-    d = lf[..., None] * landcol + (1 - lf[..., None]) * sea
-    lights = lights_land * sparkle[..., None]
-    nlf = nd.gaussian_filter(lf, 1.2)[..., None]
-    n = nlf * lights + (1 - nlf) * lights_sea * 0.6
-    return np.clip(d, 0, 255).astype(np.uint8), np.clip(n, 0, 255).astype(np.uint8), lf
+DAY = mosaic('BlueMarble_ShadedRelief_Bathymetry').astype(np.float32)
+NIGHT = mosaic('VIIRS_Black_Marble').astype(np.float32)
+
+
+def fill_from_sea(img, cut, seamask, night=False):
+    """消えた陸を海にする：近くの海の色（中央値）を使い、ふちは浅く明るく・中ほど深く"""
+    near = nd.binary_dilation(cut, iterations=60) & seamask
+    deep = np.median(img[near], axis=0) if near.any() else np.array([10, 30, 80], np.float32)
+    dist = nd.distance_transform_edt(cut)
+    idx = nd.distance_transform_edt(~seamask, return_distances=False, return_indices=True)
+    nearest = img[idx[0], idx[1]]
+    nearest = np.stack([nd.gaussian_filter(nearest[..., c], 4) for c in range(3)], -1)
+    w = (0 if night else 1) * np.exp(-dist / 10.0)[..., None]
+    water = nearest * w + deep * (1 - w)
+    k = nd.gaussian_filter(cut.astype(np.float32), 1.0)[..., None]
+    return img * (1 - k) + water * k
 
 
 def save(suffix, landm, cutm=None):
-    d, n, lf = compose(landm)
-    Image.fromarray(d).save(D + f'jp_day{suffix}.jpg', quality=90)
-    Image.fromarray(n).save(D + f'jp_night{suffix}.jpg', quality=90)
+    d, n = DAY.copy(), NIGHT.copy()
+    if cutm is not None:
+        sea = ~nd.binary_dilation(land, iterations=5)
+        d = fill_from_sea(d, cutm, sea)
+        n = fill_from_sea(n, cutm, ~nd.binary_dilation(land, iterations=12), night=True)
+    Image.fromarray(np.clip(d, 0, 255).astype(np.uint8)).save(D + f'jp_day{suffix}.jpg', quality=92)
+    Image.fromarray(np.clip(n, 0, 255).astype(np.uint8)).save(D + f'jp_night{suffix}.jpg', quality=92)
     aux = np.zeros((H, W, 3), np.uint8)
-    aux[..., 0] = np.clip(lf * 255, 0, 255)
+    aux[..., 0] = np.clip(nd.gaussian_filter(landm.astype(np.float32), 0.7) * 255, 0, 255)
     if cutm is not None:
         aux[..., 1] = np.clip(nd.gaussian_filter(cutm.astype(np.float32), 1.5) * 255, 0, 255)
     Image.fromarray(aux).save(D + f'jp_aux{suffix}.png')
@@ -135,5 +142,6 @@ SETS = {
 
 save('', land)
 for k, polys in SETS.items():
-    cut = poly_mask(polys) & land
+    pm = poly_mask(polys)
+    cut = nd.binary_dilation(pm & land, iterations=3) & pm
     save('_' + k, land & ~cut, cut)
