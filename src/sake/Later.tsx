@@ -4,6 +4,7 @@ import {YataiShot} from '../fk/Yatai';
 import {GovShot} from '../tk/Scenes';
 import {LiverShot, AmbulanceShot} from './Health';
 import {SpeakeasyShot, BootleggerShot, DarkWebShot, MoonshineShot} from './Dark';
+import {OktoberfestShot, WeddingShot, ParkShot} from './Culture';
 // 第2章以降のショット（できたものから差し替える）
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -33,7 +34,14 @@ export const SHOTS_LATER = (L: (c: string, i: number) => number, CH: Any, K: Any
     {from: L('c4', 6), to: L('c4', 8), render: (d: number) => <DarkWebShot d={d} />},
     {from: L('c4', 8), to: L('c4', 11), render: (d: number) => <MoonshineShot d={d} warn={L('c4', 9) - L('c4', 8) + 30} />},
     {from: L('c4', 11), to: CH.c5.start, render: (d: number) => <MoonshineShot d={d} warn={0} />},
-    {from: CH.c5.start, to: CH.c6.start, render: (d: number) => <BottleRowShot d={d} />},
+    // ========== 第5章 文化と人間関係はどう変わる？ ==========
+    {from: CH.c5.start, to: L('c5', 2), render: (d: number) => <K.IzakayaShot d={d} />},
+    {from: L('c5', 2), to: L('c5', 6), render: (d: number) => <K.IzakayaShot d={d} toast cam="counter" />},
+    {from: L('c5', 6), to: L('c5', 7), render: (d: number) => <K.IzakayaShot d={d} menuFlipAt={10} />},
+    {from: L('c5', 7), to: L('c5', 10), render: (d: number) => <OktoberfestShot d={d} fade={L('c5', 9) - L('c5', 7) + 30} />},
+    {from: L('c5', 10), to: L('c5', 11), render: (d: number) => <WeddingShot d={d} swapAt={50} />},
+    {from: L('c5', 11), to: L('c5', 13), render: (d: number) => <K.IzakayaShot d={d} menuFlipAt={-200} cam="counter" />},
+    {from: L('c5', 13), to: CH.c6.start, render: (d: number) => <ParkShot d={d} />},
     {from: CH.c6.start, to: CH.ed.start, render: (d: number) => <BottleRowShot d={d} neon />},
     {from: CH.ed.start, to: CH.ed.end + 60, render: (d: number) => <EmptyGlassShot d={d} />},
   ];

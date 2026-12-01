@@ -132,8 +132,8 @@ export const IzakayaShot: React.FC<{d: number; menuFlipAt?: number; toast?: bool
   const keys: CamKey[] =
     cam === 'wide'
       ? [
-          {f: 0, pos: [-1.9, 1.55, 2.8], look: [0.2, 1.3, -1], fov: 44},
-          {f: d, pos: [1.2, 1.5, 2.5], look: [0.2, 1.25, -1], fov: 42, ease: LIN},
+          {f: 0, pos: [-2.0, 1.95, 4.4], look: [0.2, 1.25, -1], fov: 44},
+          {f: d, pos: [1.2, 1.9, 4.1], look: [0.2, 1.2, -1], fov: 42, ease: LIN},
         ]
       : [
           {f: 0, pos: [0.7, 1.42, 1.7], look: [0, 1.1, 0], fov: 38},
@@ -229,6 +229,17 @@ export const IzakayaShot: React.FC<{d: number; menuFlipAt?: number; toast?: bool
               </mesh>
             );
           })}
+        {/* カウンターの客（うしろ姿・顔は描かない）と丸いす */}
+        {cam === 'wide' &&
+          [-1.5, -0.4, 0.9, 1.9].map((x, i) => (
+            <group key={`c${i}`}>
+              <mesh position={[x, 0.33, 0.85]}>
+                <cylinderGeometry args={[0.17, 0.15, 0.66, 14]} />
+                <meshStandardMaterial color="#6a3a22" roughness={0.6} />
+              </mesh>
+              <Human position={[x, 0.2, 0.78]} rotation={[0, Math.PI, 0]} outfit={OUTFITS[(i + 1) % OUTFITS.length]} p={pose({lHip: [1.45, 0.05], rHip: [1.45, 0.05], lKn: -1.45, rKn: -1.45, rSh: [0.8 + Math.sin(f * 0.05 + i) * 0.15, 0.1], rEl: 1.1, head: Math.sin(f * 0.03 + i) * 0.1})} scale={0.95} />
+            </group>
+          ))}
         {/* 暖簾ごしの外の明かり */}
         <mesh position={[0, 1.6, 3.4]} rotation={[0, Math.PI, 0]}>
           <planeGeometry args={[6, 3.2]} />
