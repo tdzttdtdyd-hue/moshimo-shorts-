@@ -13,6 +13,12 @@ const sm = (t: number) => {
   return x * x * (3 - 2 * x);
 };
 const dur = (id: string) => SCENES.find((s) => s.id === id)!.duration;
+// ゆっくり寄る（棚の場面は画面の変化が少ないので）
+const Push: React.FC<{d: number; to?: number; children: React.ReactNode}> = ({d, to = 1.22, children}) => {
+  const f = useCurrentFrame();
+  const z = 1 + (to - 1) * (f / d);
+  return <AbsoluteFill style={{transform: `scale(${z})`, transformOrigin: '50% 45%'}}>{children}</AbsoluteFill>;
+};
 // 横長用の 3D 場面を縦長で描く
 const Tall: React.FC<{children: React.ReactNode; fov?: number}> = ({children, fov = 1.45}) => (
   <StageSize.Provider value={{w: 1080, h: 1920, fovScale: fov}}>
@@ -63,7 +69,9 @@ export const S5: React.FC = () => {
   const o = interpolate(f, [100, 110], [0, 1], clamp);
   return (
     <Tall>
-      <ShelfShot d={dur('s5_shelf')} kind="mix" empty={[0.02, 0.6]} />
+      <Push d={dur('s5_shelf')}>
+        <ShelfShot d={dur('s5_shelf')} kind="mix" empty={[0.02, 0.6]} />
+      </Push>
       <AbsoluteFill style={{opacity: o}}>
         <Tag name="ジャガイモ 1袋" from={298} to={980} k={k} x={120} y={700} />
         <Tag name="バター 200g" from={498} to={1480} k={k} x={620} y={640} />
@@ -81,7 +89,9 @@ export const S8: React.FC = () => {
   const p = sm((f - 118) / 16);
   return (
     <Tall>
-      <ShelfShot d={dur('s8_end')} kind="chips" empty={[0, 0.25]} />
+      <Push d={dur('s8_end')} to={1.3}>
+        <ShelfShot d={dur('s8_end')} kind="chips" empty={[0, 0.25]} />
+      </Push>
       {p > 0 && (
         <div
           data-telop="notice"
@@ -98,7 +108,8 @@ export const S8: React.FC = () => {
             color: '#222',
             boxShadow: '0 16px 50px rgba(0,0,0,0.45)',
             opacity: p,
-            transform: `translateY(${(1 - p) * -60}px) rotate(${-2 + (1 - p) * -6}deg)`,
+            transform: `translateY(${(1 - p) * -60}px) rotate(${-2 + (1 - p) * -6 + Math.sin((f - 118) * 0.05) * 1.2}deg) scale(${1 + Math.max(0, f - 134) * 0.0009})`,
+            transformOrigin: '50% 0%',
           }}
         >
           <div style={{fontSize: 34, fontWeight: 700, color: '#c83a3a', letterSpacing: '0.2em'}}>お知らせ</div>
