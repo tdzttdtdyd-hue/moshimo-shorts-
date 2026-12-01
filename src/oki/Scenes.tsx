@@ -251,6 +251,7 @@ export const S8: React.FC = () => {
       {CITIES.map((c, i) => {
         const p = project(keys, f, surf(c.lon, c.lat, SPIN_JP, 1.002), 1080, 1920);
         const k = sm((f - 4 - i * 3) / 10) * (1 - sm((f - 116) / 20));
+        if (k <= 0.001) return null;
         return (
           <div key={c.name} data-telop="wx" style={{position: 'absolute', left: p.x - 80, top: p.y - 62, width: 160, display: 'flex', flexDirection: 'column', alignItems: 'center', opacity: k, transform: `scale(${0.8 + 0.2 * k})`, fontFamily: SANS}}>
             <Icon kind={c.k} size={78} />
