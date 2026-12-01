@@ -690,3 +690,20 @@ export const SFX_SUZU: {at: number; file: string; vol?: number; dur?: number}[] 
   {at: 1176 + 116, file: 'whoosh', vol: 0.45, dur: 25},
   {at: 1176 + 124, file: 'hit', vol: 0.4, dur: 20},
 ];
+
+// もしも北海道が無くなったら？（ショート）
+export const SFX_HKS: {at: number; file: string; vol?: number; dur?: number}[] = [
+  {at: 0, file: 'rumble', vol: 0.5, dur: 60},
+  {at: 22, file: 'whoosh', vol: 0.45, dur: 25},
+  {at: 40, file: 'glass', vol: 0.3, dur: 30},
+  {at: 66 + 106, file: 'ding', vol: 0.3, dur: 25},
+  {at: 276 + 20, file: 'pop', vol: 0.35, dur: 10},
+  {at: 476 + 10, file: 'pop', vol: 0.3, dur: 10},
+  {at: 646 + 10, file: 'pop', vol: 0.3, dur: 10},
+  {at: 796 + 110, file: 'coins', vol: 0.35, dur: 40},
+  {at: 996 + 10, file: 'ding', vol: 0.35, dur: 25},
+  {at: 996 + 60, file: 'hit', vol: 0.25, dur: 10},
+  {at: 1166, file: 'ice', vol: 0.35, dur: 60},
+  {at: 1316 + 116, file: 'whoosh', vol: 0.4, dur: 25},
+  {at: 1316 + 124, file: 'hit', vol: 0.35, dur: 10},
+];

@@ -28,6 +28,8 @@ import {KaVideo} from './ka/KaVideo';
 import {HaeVideo} from './hae/HaeVideo';
 import {DaniVideo} from './dani/DaniVideo';
 import {SuzuVideo} from './suzu/SuzuVideo';
+import {HksVideo} from './hks/HksVideo';
+import {TOTAL_FRAMES as HKS_FRAMES} from './hks/script';
 import {UmiVideo} from './umi/UmiVideo';
 import {RefVideo} from './ref/RefVideo';
 import {NenVideo} from './nen/NenVideo';
@@ -97,6 +99,7 @@ export const Root: React.FC = () => (
     <Composition id="NenShort" component={NenVideo} durationInFrames={NEN_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{withSfx: true, withBgm: true}} />
     <Composition id="MojiShort" component={MojiVideo} durationInFrames={MOJI_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{withSfx: true, withBgm: true}} />
     <Composition id="SuzuShort" component={SuzuVideo} durationInFrames={SUZU_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{withSfx: true, withBgm: true}} />
+    <Composition id="HokkaidoShort" component={HksVideo} durationInFrames={HKS_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{withSfx: true, withBgm: true}} />
     <Composition id="DaniShort" component={DaniVideo} durationInFrames={DANI_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{withSfx: true, withBgm: true}} />
     <Composition id="HaeShort" component={HaeVideo} durationInFrames={HAE_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{withSfx: true, withBgm: true}} />
     <Composition id="NemuShort" component={NemuVideo} durationInFrames={NEMU_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{withSfx: true, withBgm: true}} />

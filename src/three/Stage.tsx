@@ -1,13 +1,16 @@
-import React from 'react';
+import React, {useContext} from 'react';
+import {StageSize} from './StageSize';
 import {ThreeCanvas} from '@remotion/three';
 import * as THREE from 'three';
 import {HEIGHT, WIDTH} from '../theme';
 
 // すべての 3D シーンの共通キャンバス
-export const Stage: React.FC<{children: React.ReactNode; bg: string; fog?: [string, number, number]; shadows?: boolean; width?: number; height?: number}> = ({children, bg, fog, shadows = true, width = WIDTH, height = HEIGHT}) => (
+export const Stage: React.FC<{children: React.ReactNode; bg: string; fog?: [string, number, number]; shadows?: boolean; width?: number; height?: number}> = ({children, bg, fog, shadows = true, width = WIDTH, height = HEIGHT}) => {
+  const o = useContext(StageSize);
+  return (
   <ThreeCanvas
-    width={width}
-    height={height}
+    width={o?.w ?? width}
+    height={o?.h ?? height}
     shadows={shadows ? {type: THREE.PCFSoftShadowMap} : false}
     gl={{antialias: true, preserveDrawingBuffer: true}}
     camera={{fov: 45, position: [0, 5, 12], near: 0.1, far: 500}}
@@ -18,7 +21,8 @@ export const Stage: React.FC<{children: React.ReactNode; bg: string; fog?: [stri
     {fog && <fog attach="fog" args={fog} />}
     {children}
   </ThreeCanvas>
-);
+  );
+};
 
 export const Lights: React.FC<{sun?: [number, number, number]; intensity?: number; sky?: string; ground?: string; shadowSize?: number; color?: string; ambient?: number}> = ({
   sun = [8, 14, 6],

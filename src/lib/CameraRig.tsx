@@ -1,4 +1,6 @@
+import {useContext} from 'react';
 import {useThree} from '@react-three/fiber';
+import {StageSize} from '../three/StageSize';
 import {useCurrentFrame} from 'remotion';
 import * as THREE from 'three';
 import {easeIO, lerp3, V3} from './anim';
@@ -26,6 +28,7 @@ export const sampleCam = (keys: CamKey[], frame: number) => {
 export const CameraRig: React.FC<{keys: CamKey[]; shakes?: Shake[]; roll?: (f: number) => number; dollyZoom?: boolean}> = ({keys, shakes = [], roll}) => {
   const frame = useCurrentFrame();
   const {camera} = useThree();
+  const so = useContext(StageSize);
   const {pos, look, fov} = sampleCam(keys, frame);
   let sx = 0, sy = 0;
   for (const s of shakes) {
@@ -41,7 +44,7 @@ export const CameraRig: React.FC<{keys: CamKey[]; shakes?: Shake[]; roll?: (f: n
   cam.up.set(0, 1, 0);
   cam.lookAt(look[0] + sx * 0.5, look[1] + sy * 0.5, look[2]);
   if (roll) cam.rotateZ(roll(frame));
-  cam.fov = fov;
+  cam.fov = fov * (so?.fovScale ?? 1);
   cam.near = 0.1;
   cam.far = 500;
   cam.updateProjectionMatrix();
