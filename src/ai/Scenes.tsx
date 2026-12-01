@@ -148,7 +148,7 @@ export const TrainShot: React.FC<{d: number}> = ({d}) => {
     {f: d, pos: [4, 8, 26], look: [3, 2, 0], fov: 42, ease: LIN},
   ];
   // 列車は線路の切れ目の手前で止まる
-  const tx = -30 + (1 - Math.pow(1 - Math.min(1, f / (d * 0.75)), 2)) * 26;
+  const tx = -20 + (1 - Math.pow(1 - Math.min(1, f / (d * 0.75)), 2)) * 16;
   const cut = 8;
   return (
     <AbsoluteFill>
