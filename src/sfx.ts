@@ -745,3 +745,22 @@ export const SFX_TK: {at: number; file: string; vol?: number; dur?: number}[] = 
   {at: 1066 + 140, file: 'pop', vol: 0.3, dur: 10},
   {at: 1066 + 206, file: 'ding', vol: 0.4, dur: 25},
 ];
+
+// もしも京都府が無くなったら？（ショート）
+export const SFX_KT: {at: number; file: string; vol?: number; dur?: number}[] = [
+  {at: 0, file: 'rumble', vol: 0.45, dur: 60},
+  {at: 22, file: 'whoosh', vol: 0.45, dur: 25},
+  {at: 40, file: 'glass', vol: 0.3, dur: 30},
+  {at: 66 + 106, file: 'ding', vol: 0.3, dur: 25},
+  {at: 276 + 20, file: 'ding', vol: 0.3, dur: 25},
+  {at: 476 + 108, file: 'whoosh', vol: 0.4, dur: 25},
+  {at: 476 + 114, file: 'glass', vol: 0.25, dur: 30},
+  {at: 676 + 70, file: 'whoosh', vol: 0.3, dur: 25},
+  {at: 856 + 60, file: 'whoosh', vol: 0.35, dur: 25},
+  {at: 1036 + 20, file: 'hit', vol: 0.3, dur: 10},
+  {at: 1036 + 50, file: 'hit', vol: 0.3, dur: 10},
+  {at: 1036 + 120, file: 'pop', vol: 0.3, dur: 10},
+  {at: 1036 + 130, file: 'pop', vol: 0.3, dur: 10},
+  {at: 1036 + 140, file: 'pop', vol: 0.3, dur: 10},
+  {at: 1036 + 206, file: 'ding', vol: 0.4, dur: 25},
+];

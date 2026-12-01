@@ -35,7 +35,7 @@ const loadAll = (sets: string[]) => {
   return loading;
 };
 // sets：高解像度の「消えた版」を読み込む地域（メモリ節約のため使うものだけ）
-export const PreloadHk: React.FC<{sets?: ('hk' | 'oki' | 'tk')[]}> = ({sets = ['hk']}) => {
+export const PreloadHk: React.FC<{sets?: ('hk' | 'oki' | 'tk' | 'kt')[]}> = ({sets = ['hk']}) => {
   const [h] = React.useState(() => delayRender('hokkaido textures'));
   React.useEffect(() => {
     loadAll(sets).then(() => continueRender(h));
@@ -164,10 +164,10 @@ void main(){
   gl_FragColor = vec4(c * rim * lit * uStr, rim * lit * uStr);
 }`;
 
-export type HkLook = {sun: V3; spin: number; gone?: number; flash?: number; nightK?: number; dim?: number; cloudShift?: number; clouds?: number; spec?: number; set?: 'hk' | 'oki' | 'tk'};
+export type HkLook = {sun: V3; spin: number; gone?: number; flash?: number; nightK?: number; dim?: number; cloudShift?: number; clouds?: number; spec?: number; set?: 'hk' | 'oki' | 'tk' | 'kt'};
 // 地球（傾きなし：北が真上）。gone=1 で北海道が消えた地球
 export const HkEarth: React.FC<HkLook & {children?: React.ReactNode}> = ({sun, spin, gone = 0, flash = 0, nightK = 1, dim = 1, cloudShift = 0, clouds = 1, spec = 1, set = 'hk', children}) => {
-  const sx = {hk: 'nohk', oki: 'nooki', tk: 'notk'}[set];
+  const sx = {hk: 'nohk', oki: 'nooki', tk: 'notk', kt: 'notk'}[set];
   const ready = FILES.every((f) => !!cache[f]);
   const hasR = !!cache['tex/earth/jp_day.jpg'] && !!cache[`tex/earth/jp_day_${set}.jpg`];
   const mats = useMemo(() => {
@@ -181,7 +181,7 @@ export const HkEarth: React.FC<HkLook & {children?: React.ReactNode}> = ({sun, s
         uDay2: {value: tex(`day_${sx}.jpg`)},
         uNight2: {value: tex(`night_${sx}.jpg`)},
         uWater2: {value: tex(`water_${sx}.png`)},
-        uMask: {value: tex({hk: 'hk_mask.png', oki: 'oki_mask.png', tk: 'tk_mask.png'}[set])},
+        uMask: {value: tex({hk: 'hk_mask.png', oki: 'oki_mask.png', tk: 'tk_mask.png', kt: 'tk_mask.png'}[set])},
         uRDay: {value: tex('jp_day.jpg')},
         uRNight: {value: tex('jp_night.jpg')},
         uRAux: {value: tex('jp_aux.png')},
