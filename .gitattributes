@@ -2,3 +2,7 @@ out/jiten/jiten_final.mp4 filter=lfs diff=lfs merge=lfs -text
 out/hokkaido/hokkaido_final.mp4 filter=lfs diff=lfs merge=lfs -text
 out/sake/sake_final.mp4 filter=lfs diff=lfs merge=lfs -text
 out/sakes/sake_short.mp4 filter=lfs diff=lfs merge=lfs -text
+out/isle/*_short.mp4 filter=lfs diff=lfs merge=lfs -text
+out/soc/*_short.mp4 filter=lfs diff=lfs merge=lfs -text
+out/lux/*_short.mp4 filter=lfs diff=lfs merge=lfs -text
+out/snow/*_short.mp4 filter=lfs diff=lfs merge=lfs -text
