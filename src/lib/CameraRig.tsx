@@ -29,7 +29,7 @@ export const CameraRig: React.FC<{keys: CamKey[]; shakes?: Shake[]; roll?: (f: n
   const frame = useCurrentFrame();
   const {camera} = useThree();
   const so = useContext(StageSize);
-  const {pos, look, fov} = sampleCam(keys, frame);
+  const {pos, look, fov} = sampleCam((so?.keys as CamKey[] | undefined) ?? keys, frame);
   let sx = 0, sy = 0;
   for (const s of shakes) {
     const t = frame - s.from;

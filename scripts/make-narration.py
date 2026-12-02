@@ -13,11 +13,11 @@ core = VoicevoxCore(acceleration_mode=AccelerationMode.CPU, open_jtalk_dict_dir=
 core.load_model(voice)
 os.makedirs(outdir, exist_ok=True)
 
-GAP_SENT = 0.35   # 文と文のあいだ
-GAP_PARA = 0.75   # 段落のあいだ
+GAP_SENT = data.get("gaps",{}).get("sent",0.35)   # 文と文のあいだ
+GAP_PARA = data.get("gaps",{}).get("para",0.75)   # 段落のあいだ
 TITLE_CARD = 3.0  # 章タイトルを見せる時間（ナレーションの前）
-CH_END = 1.2      # 章のおわりの余韻
-OPEN_LEAD = 2.0   # 動画の最初、ナレーションが始まるまで
+CH_END = data.get("gaps",{}).get("ch_end",1.2)      # 章のおわりの余韻
+OPEN_LEAD = data.get("gaps",{}).get("lead",2.0)   # 動画の最初、ナレーションが始まるまで
 
 t = OPEN_LEAD
 pcm = bytearray()
@@ -57,7 +57,7 @@ for ch in data['chapters']:
     c['end'] = round(t * FPS)
     timeline['chapters'].append(c)
     print(ch['id'], 'ends at %.1fs' % t, flush=True)
-t += 1.5
+t += data.get('gaps',{}).get('tail',1.5)
 pad_to(t)
 timeline['total'] = round(t * FPS)
 out = wave.open(os.path.join(outdir, 'full.wav'), 'wb')

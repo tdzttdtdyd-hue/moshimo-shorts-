@@ -35,6 +35,7 @@ import {KtVideo} from './kt/KtVideo';
 import {OsVideo} from './os/OsVideo';
 import {AiVideo} from './ai/AiVideo';
 import {FkVideo} from './fk/FkVideo';
+import {SakesVideo, SAKES_TOTAL} from './sakes/SakesVideo';
 import {TOTAL_FRAMES as FK_FRAMES} from './fk/script';
 import {TOTAL_FRAMES as AI_FRAMES} from './ai/script';
 import {TOTAL_FRAMES as OS_FRAMES} from './os/script';
@@ -118,6 +119,7 @@ export const Root: React.FC = () => (
     <Composition id="KyotoShort" component={KtVideo} durationInFrames={KT_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{withSfx: true, withBgm: true}} />
     <Composition id="OsakaShort" component={OsVideo} durationInFrames={OS_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{withSfx: true, withBgm: true}} />
     <Composition id="AichiShort" component={AiVideo} durationInFrames={AI_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{withSfx: true, withBgm: true}} />
+    <Composition id="SakeShort" component={SakesVideo} durationInFrames={SAKES_TOTAL} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{withSfx: true, withBgm: true}} />
     <Composition id="FukuokaShort" component={FkVideo} durationInFrames={FK_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{withSfx: true, withBgm: true}} />
     <Composition id="DaniShort" component={DaniVideo} durationInFrames={DANI_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{withSfx: true, withBgm: true}} />
     <Composition id="HaeShort" component={HaeVideo} durationInFrames={HAE_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{withSfx: true, withBgm: true}} />
