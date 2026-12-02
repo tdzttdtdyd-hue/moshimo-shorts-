@@ -5,6 +5,7 @@ import {Stage} from '../three/Stage';
 import {CameraRig, CamKey} from '../lib/CameraRig';
 import {SkyDome} from '../three/Landscape';
 import {CarModel} from '../three/CarModel';
+import {EnvMap} from '../three/EnvMap';
 import {Human, pose, walkPose, Outfit} from '../three/Human';
 import {mulberry32} from '../lib/rand';
 import {canvasTex} from '../sake/kit';
@@ -69,6 +70,7 @@ export const ShowroomShot: React.FC<{d: number; reveal?: boolean}> = ({d, reveal
     <AbsoluteFill>
       <Stage bg="#0c0d10" shadows>
         <CameraRig keys={keys} />
+        <EnvMap intensity={0.7} />
         <ambientLight intensity={0.35} />
         <hemisphereLight args={['#e8ecf4', '#3a3a40', 0.9]} />
         {[[-3, 5, 2], [3, 5, 2], [0, 5.5, -3], [0, 5, 5]].map((p, i) => (
@@ -128,6 +130,19 @@ export const ShowroomShot: React.FC<{d: number; reveal?: boolean}> = ({d, reveal
           <planeGeometry args={[6, 0.94]} />
           <meshStandardMaterial map={banner} emissive="#ffffff" emissiveMap={banner} emissiveIntensity={0.6} />
         </mesh>
+        {/* となりに並ぶ展示車（白・銀）と、受付カウンター */}
+        <CarModel kind="luxury" color="#f2f2f0" position={[-7.2, 0, -2.5]} rotation={[0, 0.9, 0]} />
+        <CarModel kind="suv" color="#a8aeb6" position={[7.4, 0, -3]} rotation={[0, -0.8, 0]} />
+        <group position={[5.5, 0, 3.5]} rotation={[0, -0.6, 0]}>
+          <mesh position={[0, 0.55, 0]} castShadow receiveShadow>
+            <boxGeometry args={[2.6, 1.1, 0.7]} />
+            <meshPhysicalMaterial color="#f4f2ee" roughness={0.25} clearcoat={1} />
+          </mesh>
+          <mesh position={[0, 1.12, 0]}>
+            <boxGeometry args={[2.7, 0.05, 0.8]} />
+            <meshStandardMaterial color="#c8a868" metalness={0.8} roughness={0.25} />
+          </mesh>
+        </group>
         {/* 店員（おじぎ） */}
         <Human position={[3.8, 0, 1.6]} rotation={[0, -2.2, 0]} outfit={staff} p={pose({spine: bow * 0.7, lSh: [0.1, 0.05], rSh: [0.1, 0.05]})} />
         {/* 植木 */}
@@ -166,6 +181,7 @@ export const DriveShot: React.FC<{d: number}> = ({d}) => {
     <AbsoluteFill>
       <Stage bg="#e8a070" shadows fog={['#e8b090', 60, 220]}>
         <CameraRig keys={keys} />
+        <EnvMap intensity={0.7} />
         <SkyDome top="#3a4a8a" horizon="#ffa060" sunDir={[-0.8, 0.12, -0.3]} sunColor="#ffd090" sunPower={10} radius={380} />
         <hemisphereLight args={['#ffd8b8', '#6a5a5a', 1.1]} />
         <ambientLight intensity={0.3} />
@@ -223,14 +239,15 @@ const Pump: React.FC<{p: [number, number, number]; f: number; active: boolean}> 
 export const GasShot: React.FC<{d: number}> = ({d}) => {
   const f = useCurrentFrame();
   const keys: CamKey[] = [
-    {f: 0, pos: [1.6, 2.0, 7.6], look: [-0.3, 1.0, -0.4], fov: 48},
-    {f: d, pos: [1.2, 2.1, 6.6], look: [-0.3, 1.0, -0.4], fov: 46, ease: LIN},
+    {f: 0, pos: [4.6, 1.6, 5.2], look: [-0.3, 1.0, -0.6], fov: 48},
+    {f: d, pos: [-0.2, 2.2, 6.4], look: [-0.6, 1.0, -0.8], fov: 48, ease: LIN},
   ];
   const sign = useMemo(() => label('gassign', 'ハイオク', {w: 512, h: 128, bg: '#1a1a1e', fg: '#ffd84a', size: 80}), []);
   return (
     <AbsoluteFill>
       <Stage bg="#1a2238" shadows fog={['#1a2238', 20, 80]}>
         <CameraRig keys={keys} />
+        <EnvMap intensity={0.7} />
         <SkyDome top="#0a1028" horizon="#3a3a5a" radius={200} />
         <hemisphereLight args={['#8a9ac8', '#3a3630', 0.6]} />
         <ambientLight intensity={0.25} />
@@ -261,6 +278,14 @@ export const GasShot: React.FC<{d: number}> = ({d}) => {
           <meshStandardMaterial color="#c8c4bc" />
         </mesh>
         <Pump p={[-1.2, 0.16, -0.6]} f={f} active />
+        <mesh position={[-1.2, 0.08, 6.0]} receiveShadow>
+          <boxGeometry args={[1.4, 0.16, 3.4]} />
+          <meshStandardMaterial color="#c8c4bc" />
+        </mesh>
+        <Pump p={[-1.2, 0.16, 6.0]} f={f} active={false} />
+        <CarModel kind="kei" color="#f4f4f2" position={[-3.4, 0, 6.0]} rotation={[0, -Math.PI / 2, 0]} />
+        {/* 店員（窓をふく） */}
+        <Human position={[1.6, 0, -2.2]} rotation={[0, -0.4, 0]} outfit={{shirt: '#d8282a', pants: '#2a2c34', hair: '#1a1410'}} p={pose({rSh: [1.9, 0.3 + Math.sin(f * 0.3) * 0.3], rEl: 0.5, lSh: [0.3, 0.1]})} />
         {/* 給油ノズルとホース */}
         <mesh position={[-0.35, 1.05, -0.25]} rotation={[0, 0, 0.6]}>
           <cylinderGeometry args={[0.025, 0.025, 1.2, 8]} />
@@ -317,6 +342,7 @@ export const ParkingShot: React.FC<{d: number; tryAt: number}> = ({d, tryAt}) =>
     <AbsoluteFill>
       <Stage bg="#2a3048" shadows fog={['#2a3048', 25, 90]}>
         <CameraRig keys={keys} shakes={hit ? [{from: tryAt + 18, dur: 12, amp: 0.05}] : []} />
+        <EnvMap intensity={0.6} />
         <SkyDome top="#141c38" horizon="#5a5a7a" radius={200} />
         <hemisphereLight args={['#8a9ac8', '#3a3630', 0.8]} />
         <ambientLight intensity={0.3} />

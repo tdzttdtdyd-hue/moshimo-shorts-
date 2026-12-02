@@ -13,15 +13,15 @@ type Spec = {L: number; W: number; clear: number; wheelR: number; wb: number; bo
 const SPECS: Record<Exclude<CarKind, 'truck' | 'taxi'>, Spec> = {
   sedan: {
     L: 4.6, W: 1.78, clear: 0.16, wheelR: 0.32, wb: 2.7,
-    body: [[2.3, 0.3], [2.33, 0.56], [2.18, 0.76], [1.0, 0.88], [-1.45, 0.92], [-2.18, 0.86], [-2.3, 0.62], [-2.28, 0.3]],
-    cabin: [[1.05, 0.86], [0.2, 1.4], [-0.95, 1.42], [-1.6, 0.9]],
+    body: [[2.22, 0.28], [2.31, 0.42], [2.32, 0.58], [2.2, 0.73], [1.6, 0.82], [1.05, 0.88], [0, 0.91], [-1.1, 0.93], [-1.6, 0.94], [-2.05, 0.92], [-2.28, 0.82], [-2.32, 0.6], [-2.3, 0.4], [-2.2, 0.28]],
+    cabin: [[1.08, 0.86], [0.45, 1.22], [0.05, 1.38], [-0.65, 1.41], [-1.2, 1.34], [-1.7, 0.92]],
     cabinW: 1.46,
   },
   luxury: {
     L: 5.2, W: 1.95, clear: 0.15, wheelR: 0.37, wb: 3.1,
-    body: [[2.6, 0.3], [2.64, 0.62], [2.48, 0.82], [1.15, 0.92], [-1.7, 0.96], [-2.48, 0.9], [-2.6, 0.64], [-2.58, 0.3]],
-    cabin: [[1.15, 0.9], [0.25, 1.44], [-1.1, 1.46], [-1.85, 0.94]],
-    cabinW: 1.6,
+    body: [[2.52, 0.28], [2.62, 0.42], [2.63, 0.6], [2.5, 0.76], [1.9, 0.85], [1.2, 0.92], [0, 0.95], [-1.2, 0.97], [-1.85, 0.98], [-2.35, 0.95], [-2.58, 0.86], [-2.63, 0.62], [-2.6, 0.4], [-2.5, 0.28]],
+    cabin: [[1.22, 0.9], [0.55, 1.28], [0.1, 1.43], [-0.7, 1.47], [-1.35, 1.4], [-1.95, 0.96]],
+    cabinW: 1.62,
   },
   suv: {
     L: 4.7, W: 1.86, clear: 0.22, wheelR: 0.37, wb: 2.75,
@@ -43,13 +43,36 @@ const SPECS: Record<Exclude<CarKind, 'truck' | 'taxi'>, Spec> = {
   },
 };
 
-const extrude = (pts: [number, number][], depth: number, bevel: number) => {
+// 断面の点をなめらかな曲線でつないで押し出す（角はベベルで丸める）。taper > 0 で上の方ほど内側へ（キャビンのすぼまり）
+const extrude = (pts: [number, number][], depth: number, bevel: number, taper = 0, plan = 0) => {
   const s = new THREE.Shape();
-  s.moveTo(pts[0][0], pts[0][1]);
-  for (let i = 1; i < pts.length; i++) s.lineTo(pts[i][0], pts[i][1]);
+  const v = pts.map(([x, y]) => new THREE.Vector2(x, y));
+  // 下の辺（最初と最後の点のあいだ）はまっすぐ、上側は曲線
+  s.moveTo(v[0].x, v[0].y);
+  s.splineThru(v.slice(1));
   s.closePath();
-  const g = new THREE.ExtrudeGeometry(s, {depth: depth - bevel * 2, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 4, curveSegments: 8});
+  const g = new THREE.ExtrudeGeometry(s, {depth: depth - bevel * 2, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 5, curveSegments: 32, steps: 1});
   g.translate(0, 0, -(depth - bevel * 2) / 2);
+  if (plan > 0) {
+    const p = g.attributes.position as THREE.BufferAttribute;
+    const xs = pts.map((q) => Math.abs(q[0]));
+    const L2 = Math.max(...xs);
+    for (let i = 0; i < p.count; i++) {
+      const u = Math.max(0, Math.min(1, (Math.abs(p.getX(i)) - (L2 - 0.7)) / 0.7));
+      p.setZ(i, p.getZ(i) * (1 - plan * u * u));
+    }
+    g.computeVertexNormals();
+  }
+  if (taper > 0) {
+    const p = g.attributes.position as THREE.BufferAttribute;
+    const ys = pts.map((q) => q[1]);
+    const y0 = Math.min(...ys), y1 = Math.max(...ys);
+    for (let i = 0; i < p.count; i++) {
+      const t = Math.max(0, Math.min(1, (p.getY(i) - y0) / (y1 - y0)));
+      p.setZ(i, p.getZ(i) * (1 - taper * t));
+    }
+    g.computeVertexNormals();
+  }
   return g;
 };
 
@@ -96,9 +119,9 @@ export const CarModel: React.FC<{kind?: CarKind; color?: string; position?: V3; 
 }) => {
   const base = kind === 'taxi' ? 'sedan' : kind === 'truck' ? 'van' : kind;
   const S = SPECS[base];
-  const geo = useMemo(() => ({body: extrude(S.body, S.W, 0.06), cabin: extrude(S.cabin, S.cabinW, 0.05)}), [S]);
+  const geo = useMemo(() => ({body: extrude(S.body, S.W, 0.1, 0, 0.12), cabin: extrude(S.cabin, S.cabinW, 0.05, 0.12)}), [S]);
   const tr = opacity < 1;
-  const paint = <meshPhysicalMaterial color={color} metalness={0.55} roughness={0.28} clearcoat={1} clearcoatRoughness={0.08} emissive="#ffe0a0" emissiveIntensity={glow} transparent={tr} opacity={opacity} />;
+  const paint = <meshPhysicalMaterial color={color} metalness={0.6} roughness={0.22} clearcoat={1} clearcoatRoughness={0.04} envMapIntensity={1.4} emissive="#ffe0a0" emissiveIntensity={glow} transparent={tr} opacity={opacity} />;
   const fx = S.wb / 2, wz = S.W / 2 - 0.12;
   const wy = S.wheelR;
   // 屋根（キャビンの上の 2 点を少し内側に）
@@ -171,6 +194,20 @@ export const CarModel: React.FC<{kind?: CarKind; color?: string; position?: V3; 
               </group>
             )),
           )}
+          {/* 高級車：窓まわりのメッキと、横のキャラクターライン */}
+          {kind === 'luxury' &&
+            [-1, 1].map((s2) => (
+              <group key={`ch${s2}`}>
+                <mesh position={[(S.cabin[0][0] + S.cabin[3][0]) / 2, S.cabin[0][1] + 0.02, (s2 * S.cabinW) / 2 + s2 * 0.005]}>
+                  <boxGeometry args={[Math.abs(S.cabin[0][0] - S.cabin[3][0]), 0.025, 0.012]} />
+                  <meshStandardMaterial color="#f0f2f4" metalness={1} roughness={0.08} />
+                </mesh>
+                <mesh position={[0, 0.64, (s2 * S.W) / 2 + s2 * 0.004]}>
+                  <boxGeometry args={[S.L * 0.82, 0.012, 0.01]} />
+                  <meshStandardMaterial color="#d8dce0" metalness={1} roughness={0.1} />
+                </mesh>
+              </group>
+            ))}
           {/* ミラー */}
           {[-1, 1].map((s) => (
             <mesh key={s} position={[S.cabin[0][0] - 0.12, S.cabin[0][1] + 0.08, s * (S.W / 2 + 0.07)]} castShadow>
@@ -178,34 +215,72 @@ export const CarModel: React.FC<{kind?: CarKind; color?: string; position?: V3; 
               {paint}
             </mesh>
           ))}
-          {/* グリル（高級車は大きなメッキのグリル） */}
-          <mesh position={[S.body[1][0] + 0.005, kind === 'luxury' ? 0.56 : 0.5, 0]}>
-            <boxGeometry args={[0.02, kind === 'luxury' ? 0.34 : 0.14, kind === 'luxury' ? 0.62 : 0.8]} />
-            <meshStandardMaterial color={kind === 'luxury' ? '#d8dce2' : '#1a1c20'} metalness={kind === 'luxury' ? 0.95 : 0.3} roughness={0.2} />
-          </mesh>
-          {kind === 'luxury' &&
-            Array.from({length: 7}).map((_, i) => (
-              <mesh key={i} position={[S.body[1][0] + 0.02, 0.56, -0.27 + i * 0.09]}>
-                <boxGeometry args={[0.01, 0.32, 0.012]} />
-                <meshStandardMaterial color="#3a3e44" metalness={0.8} />
-              </mesh>
-            ))}
-          {/* 前照灯と尾灯 */}
-          {[-1, 1].map((s) => (
-            <group key={s}>
-              <mesh position={[S.body[1][0] - 0.06, S.body[1][1] + 0.08, s * (S.W / 2 - 0.22)]}>
-                <boxGeometry args={[0.14, 0.08, 0.32]} />
-                <meshStandardMaterial color="#f4f6f8" emissive="#fff4d8" emissiveIntensity={0.25 + lights * 2.5} metalness={0.5} roughness={0.1} />
-              </mesh>
-              <mesh position={[S.body[S.body.length - 2][0] + 0.02, S.body[S.body.length - 2][1] - 0.04, s * (S.W / 2 - 0.2)]}>
-                <boxGeometry args={[0.06, 0.08, 0.34]} />
-                <meshStandardMaterial color="#b8141a" emissive="#ff2020" emissiveIntensity={0.3 + lights * 1.5} />
-              </mesh>
-            </group>
-          ))}
+          {/* 前：グリル（高級車は大きなメッキ）・ライト・下の吸気口・エンブレム */}
+          {(() => {
+            const fx2 = Math.max(...S.body.map((q) => Math.abs(q[0]))) + 0.1;
+            const lux = kind === 'luxury';
+            return (
+              <group>
+                <mesh position={[fx2, 0.5, 0]}>
+                  <boxGeometry args={[0.03, lux ? 0.3 : 0.14, lux ? 0.66 : 0.82]} />
+                  <meshStandardMaterial color={lux ? '#dfe3e8' : '#1a1c20'} metalness={lux ? 1 : 0.3} roughness={0.15} />
+                </mesh>
+                {lux &&
+                  Array.from({length: 8}).map((_, i) => (
+                    <mesh key={i} position={[fx2 + 0.012, 0.5, -0.28 + i * 0.08]}>
+                      <boxGeometry args={[0.012, 0.28, 0.014]} />
+                      <meshStandardMaterial color="#2a2e34" metalness={0.8} roughness={0.3} />
+                    </mesh>
+                  ))}
+                {lux && (
+                  <mesh position={[fx2 + 0.02, 0.68, 0]} rotation={[0, Math.PI / 2, 0]}>
+                    <circleGeometry args={[0.05, 20]} />
+                    <meshStandardMaterial color="#e8eaee" metalness={1} roughness={0.1} />
+                  </mesh>
+                )}
+                <mesh position={[fx2 - 0.01, 0.3, 0]}>
+                  <boxGeometry args={[0.03, 0.1, S.W * 0.62]} />
+                  <meshStandardMaterial color="#141518" roughness={0.6} />
+                </mesh>
+                {[-1, 1].map((sd) => (
+                  <group key={sd}>
+                    <mesh position={[fx2 - 0.06, 0.64, sd * (S.W / 2 - 0.26)]} rotation={[0, 0, -0.25]}>
+                      <boxGeometry args={[0.16, 0.09, 0.4]} />
+                      <meshStandardMaterial color="#f4f6f8" emissive="#fff4d8" emissiveIntensity={0.3 + lights * 2.5} metalness={0.5} roughness={0.08} />
+                    </mesh>
+                    <mesh position={[fx2 - 0.01, 0.31, sd * (S.W / 2 - 0.2)]}>
+                      <boxGeometry args={[0.03, 0.05, 0.16]} />
+                      <meshStandardMaterial color="#f8f8f0" emissive="#fff8e0" emissiveIntensity={0.2 + lights} />
+                    </mesh>
+                  </group>
+                ))}
+                {/* 後ろ：横一文字のテールランプ・トランクの継ぎ目・マフラー */}
+                <mesh position={[-fx2 + 0.005, 0.79, 0]}>
+                  <boxGeometry args={[0.03, 0.045, S.W * 0.8]} />
+                  <meshStandardMaterial color="#6a080c" emissive="#d0101a" emissiveIntensity={0.3 + lights * 0.5} roughness={0.1} />
+                </mesh>
+                {[-1, 1].map((sd) => (
+                  <mesh key={`t${sd}`} position={[-fx2 + 0.01, 0.72, sd * (S.W / 2 - 0.22)]}>
+                    <boxGeometry args={[0.03, 0.12, 0.34]} />
+                    <meshStandardMaterial color="#7a0a10" emissive="#d0101a" emissiveIntensity={0.4 + lights * 0.6} roughness={0.1} />
+                  </mesh>
+                ))}
+                <mesh position={[-fx2 + 0.003, 0.68, 0]}>
+                  <boxGeometry args={[0.02, 0.012, S.W * 0.7]} />
+                  <meshStandardMaterial color="#e8eaee" metalness={1} roughness={0.1} />
+                </mesh>
+                {[-1, 1].map((sd) => (
+                  <mesh key={`m${sd}`} position={[-fx2 + 0.02, 0.22, sd * 0.45]} rotation={[0, 0, Math.PI / 2]}>
+                    <cylinderGeometry args={[0.04, 0.04, 0.08, 14]} />
+                    <meshStandardMaterial color="#c8ccd2" metalness={1} roughness={0.2} />
+                  </mesh>
+                ))}
+              </group>
+            );
+          })()}
           {/* ナンバープレート */}
           {[1, -1].map((s) => (
-            <mesh key={s} position={[s > 0 ? S.body[0][0] + 0.03 : S.body[S.body.length - 1][0] - 0.03, 0.42, 0]} rotation={[0, s > 0 ? Math.PI / 2 : -Math.PI / 2, 0]}>
+            <mesh key={s} position={[s > 0 ? Math.max(...S.body.map((q) => q[0])) + 0.12 : Math.min(...S.body.map((q) => q[0])) - 0.12, 0.42, 0]} rotation={[0, s > 0 ? Math.PI / 2 : -Math.PI / 2, 0]}>
               <planeGeometry args={[0.33, 0.165]} />
               <meshStandardMaterial color={kind === 'kei' ? '#f4e040' : '#f4f4f0'} />
             </mesh>
