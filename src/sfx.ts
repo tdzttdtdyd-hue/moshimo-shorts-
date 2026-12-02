@@ -898,16 +898,19 @@ export const SFX_SOC: {at: number; file: string; vol?: number; dur?: number}[] =
 ];
 
 // もしも高級車を買ったら？（ショート）
-// 場面の始まり：s1 66, s2 266, s3 506, s4 706
+// 場面の始まり：s1 66, s2 216, s3 436, s4 636, s5 876, s6 1066
 export const SFX_LUX: {at: number; file: string; vol?: number; dur?: number}[] = [
   {at: 6, file: 'glass', vol: 0.3, dur: 30},
-  {at: 66 + 106, file: 'coins', vol: 0.25, dur: 40},
-  {at: 266 + 4, file: 'whoosh', vol: 0.3, dur: 25},
-  {at: 266 + 30, file: 'coin', vol: 0.3, dur: 30},
-  {at: 506 + 10, file: 'buzz', vol: 0.15, dur: 25},
-  {at: 706 + 120, file: 'ding', vol: 0.3, dur: 25},
-  {at: 706 + 248, file: 'hit', vol: 0.45, dur: 15},
-  {at: 706 + 250, file: 'boom', vol: 0.15, dur: 30},
+  {at: 216 + 4, file: 'wind', vol: 0.15, dur: 100},
+  {at: 216 + 108, file: 'ding', vol: 0.25, dur: 25},
+  {at: 436 + 50, file: 'rumble', vol: 0.2, dur: 50},
+  {at: 436 + 100, file: 'ding', vol: 0.25, dur: 25},
+  {at: 636 + 8, file: 'buzz', vol: 0.15, dur: 25},
+  {at: 636 + 120, file: 'coin', vol: 0.3, dur: 30},
+  {at: 876 + 10, file: 'coins', vol: 0.2, dur: 40},
+  {at: 1066 + 120, file: 'ding', vol: 0.3, dur: 25},
+  {at: 1066 + 248, file: 'hit', vol: 0.45, dur: 15},
+  {at: 1066 + 250, file: 'boom', vol: 0.15, dur: 30},
 ];
 
 // もしも降雪量が2倍になったら？（ショート）

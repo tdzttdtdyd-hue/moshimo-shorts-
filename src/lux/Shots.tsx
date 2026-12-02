@@ -428,3 +428,285 @@ export const ParkingShot: React.FC<{d: number; tryAt: number}> = ({d, tryAt}) =>
   );
 };
 export {walkPose};
+
+// ---------- いいところ：夜の高速道路（共通の道） ----------
+// 道は +x へのびる。左側通行：自分の向き（+x）の車線は z < 0。中央分離帯・防音壁・照明・案内標識
+const Expressway: React.FC<{len?: number}> = ({len = 900}) => {
+  const asphalt = canvasTex('lux_asph', 256, 256, (g) => {
+    g.fillStyle = '#2e3034';
+    g.fillRect(0, 0, 256, 256);
+    const r = mulberry32(3);
+    for (let i = 0; i < 3000; i++) {
+      const c = 40 + r() * 30;
+      g.fillStyle = `rgba(${c},${c},${c + 4},0.6)`;
+      g.fillRect(r() * 256, r() * 256, 2, 2);
+    }
+  }, [60, 2]);
+  const sign = useMemo(() => label('hwsign2', '東名  名古屋  250km', {w: 1024, h: 256, bg: '#1e6a3a', fg: '#f4f4f0', size: 110, border: '#f4f4f0'}), []);
+  const lamps = Array.from({length: Math.floor(len / 32)}).map((_, i) => -50 + i * 32);
+  return (
+    <>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[len / 2 - 50, 0, 0]} receiveShadow>
+        <planeGeometry args={[len, 24]} />
+        <meshStandardMaterial map={asphalt} roughness={0.7} metalness={0.1} />
+      </mesh>
+      {/* 車線（白い破線）と路肩の実線 */}
+      {[-3.6, 3.6].map((z) =>
+        Array.from({length: Math.floor(len / 20)}).map((_, i) => (
+          <mesh key={`${z}${i}`} position={[-50 + i * 20, 0.01, z]} rotation={[-Math.PI / 2, 0, 0]}>
+            <planeGeometry args={[8, 0.15]} />
+            <meshStandardMaterial color="#e8e8e0" emissive="#ffffff" emissiveIntensity={0.15} />
+          </mesh>
+        )),
+      )}
+      {[-7.4, -0.6, 0.6, 7.4].map((z) => (
+        <mesh key={`e${z}`} position={[len / 2 - 50, 0.01, z]} rotation={[-Math.PI / 2, 0, 0]}>
+          <planeGeometry args={[len, 0.15]} />
+          <meshStandardMaterial color={Math.abs(z) < 1 ? '#f0c030' : '#e8e8e0'} emissive={Math.abs(z) < 1 ? '#f0c030' : '#ffffff'} emissiveIntensity={0.15} />
+        </mesh>
+      ))}
+      {/* 中央分離帯（コンクリートの壁） */}
+      <mesh position={[len / 2 - 50, 0.4, 0]} castShadow receiveShadow>
+        <boxGeometry args={[len, 0.8, 0.5]} />
+        <meshStandardMaterial color="#9a9890" roughness={0.9} />
+      </mesh>
+      {/* 防音壁（両側） */}
+      {[-9, 9].map((z) => (
+        <group key={`w${z}`}>
+          <mesh position={[len / 2 - 50, 0.5, z]} castShadow receiveShadow>
+            <boxGeometry args={[len, 1.0, 0.4]} />
+            <meshStandardMaterial color="#8a8880" roughness={0.9} />
+          </mesh>
+          <mesh position={[len / 2 - 50, 2.4, z]}>
+            <boxGeometry args={[len, 2.8, 0.06]} />
+            <meshStandardMaterial color="#4a5a6a" roughness={0.6} metalness={0.3} />
+          </mesh>
+        </group>
+      ))}
+      {/* 照明（オレンジのナトリウム灯） */}
+      {lamps.map((x, i) => (
+        <group key={`l${i}`} position={[x, 0.8, 0]}>
+          <mesh position={[0, 5, 0]} castShadow>
+            <cylinderGeometry args={[0.1, 0.13, 10, 8]} />
+            <meshStandardMaterial color="#7a7c80" metalness={0.5} />
+          </mesh>
+          {[-1, 1].map((s) => (
+            <group key={s}>
+              <mesh position={[0, 9.8, s * 1.6]} rotation={[Math.PI / 2, 0, 0]}>
+                <cylinderGeometry args={[0.06, 0.06, 3.2, 6]} />
+                <meshStandardMaterial color="#7a7c80" metalness={0.5} />
+              </mesh>
+              <mesh position={[0, 9.7, s * 3.2]}>
+                <boxGeometry args={[0.5, 0.15, 0.9]} />
+                <meshBasicMaterial color="#ffc070" toneMapped={false} />
+              </mesh>
+            </group>
+          ))}
+          {i % 2 === 0 && <pointLight position={[0, 9, -3]} intensity={60} distance={22} color="#ffb060" />}
+        </group>
+      ))}
+      {/* 案内標識 */}
+      <group position={[160, 0, -4.5]}>
+        {[-4.5, 4.5].map((z) => (
+          <mesh key={z} position={[0, 4, z]}>
+            <boxGeometry args={[0.3, 8, 0.3]} />
+            <meshStandardMaterial color="#8a8c90" metalness={0.5} />
+          </mesh>
+        ))}
+        <mesh position={[0, 7.5, 0]}>
+          <boxGeometry args={[0.3, 0.4, 9.4]} />
+          <meshStandardMaterial color="#8a8c90" metalness={0.5} />
+        </mesh>
+        <mesh position={[-0.2, 6.4, 0]} rotation={[0, -Math.PI / 2, 0]}>
+          <planeGeometry args={[7, 1.75]} />
+          <meshStandardMaterial map={sign} emissive="#ffffff" emissiveMap={sign} emissiveIntensity={0.5} />
+        </mesh>
+      </group>
+      {/* 遠くの町の明かりと山 */}
+      {Array.from({length: 80}).map((_, i) => {
+        const r = mulberry32(i + 5);
+        return (
+          <mesh key={`c${i}`} position={[-50 + r() * len, 1 + r() * 6, (r() < 0.5 ? -1 : 1) * (40 + r() * 60)]}>
+            <sphereGeometry args={[0.3 + r() * 0.4, 6, 4]} />
+            <meshBasicMaterial color={r() < 0.6 ? '#ffd890' : '#a8c8ff'} toneMapped={false} />
+          </mesh>
+        );
+      })}
+    </>
+  );
+};
+
+const NightSky: React.FC = () => (
+  <>
+    <SkyDome top="#0a1030" horizon="#3a3050" radius={500} />
+    <hemisphereLight args={['#6a7ab8', '#2a2620', 0.5]} />
+    <ambientLight intensity={0.18} />
+    <directionalLight position={[-40, 60, 30]} intensity={0.5} color="#a8b8ff" />
+  </>
+);
+
+// 走る自分の高級車と、その位置（x）。v = 秒速 m
+const cruiseX = (f: number, v = 27) => (v * f) / 30;
+
+// ---------- いいところ①：長距離の移動が楽（外から → 車内） ----------
+export const CruiseShot: React.FC<{d: number; cut: number}> = ({d, cut}) => {
+  const f = useCurrentFrame();
+  const inside = f >= cut;
+  const x = cruiseX(f);
+  const z = -2.0;
+  const keys: CamKey[] = inside
+    ? [
+        {f: cut, pos: [0.05, 1.6, 0.76], look: [-0.7, 0.92, -0.45], fov: 82},
+        {f: d, pos: [-0.05, 1.58, 0.74], look: [-0.72, 0.94, -0.47], fov: 80, ease: LIN},
+      ]
+    : [
+        {f: 0, pos: [x + 9, 1.3, -7.6], look: [x, 0.8, z], fov: 46},
+        {f: cut, pos: [x + 1, 2.2, -7.8], look: [x, 0.9, z], fov: 46, ease: LIN},
+      ];
+  // 車内：窓の外を流れる照明
+  const streaks = useMemo(() => Array.from({length: 18}).map((_, i) => ({off: i * 0.9, y: 0.4 + (i % 3) * 0.35})), []);
+  return (
+    <AbsoluteFill>
+      <Stage bg="#0a1030" shadows={!inside} fog={['#141834', 30, 260]}>
+        <CameraRig keys={keys} />
+        <EnvMap intensity={0.5} />
+        {!inside ? (
+          <>
+            <NightSky />
+            <Expressway />
+            <CarModel kind="luxury" color={LUX} position={[x, 0, z]} spin={-x / 0.37} lights={1} />
+            {/* ほかの車（となりの車線を、少しずつ抜いていく） */}
+            {[0, 1].map((i) => (
+              <CarModel key={i} kind={(['van', 'sedan'] as const)[i]} color={['#f4f4f2', '#3a5a8a'][i]} position={[cruiseX(f, 24) + 20 + i * 40, 0, -5.4]} spin={-f} lights={1} />
+            ))}
+            {[0, 1, 2].map((i) => (
+              <CarModel key={`o${i}`} kind={(['suv', 'kei', 'truck'] as const)[i]} color={['#c8ccd2', '#f4f4f2', '#eef0f0'][i]} position={[x + 120 - ((f * 1.8 + i * 70) % 220), 0, 3.6 + (i % 2) * 2]} rotation={[0, Math.PI, 0]} spin={f} lights={1} />
+            ))}
+          </>
+        ) : (
+          <>
+            {/* 車内：本革のシート・木目のパネル・青い間接照明・窓の外を流れる光 */}
+            <ambientLight intensity={0.25} />
+            <hemisphereLight args={['#5a6a9a', '#2a1a10', 0.4]} />
+            <pointLight position={[0.2, 1.4, 0]} intensity={3} distance={3} color="#ffe0b8" />
+            <mesh position={[0, 0.3, 0]}>
+              <boxGeometry args={[3.2, 0.1, 1.6]} />
+              <meshStandardMaterial color="#1a1614" roughness={0.9} />
+            </mesh>
+            <mesh position={[0, 1.85, 0]}>
+              <boxGeometry args={[3.2, 0.06, 1.6]} />
+              <meshStandardMaterial color="#d8d0c4" roughness={0.9} />
+            </mesh>
+            {/* 後ろの席（ベージュの本革、ひじかけ） */}
+            {[-0.38].map((zz) => (
+              <group key={zz} position={[-0.8, 0.35, zz]}>
+                <mesh position={[0, 0.25, 0]} castShadow>
+                  <boxGeometry args={[0.6, 0.18, 0.52]} />
+                  <meshPhysicalMaterial color="#c8b090" roughness={0.45} clearcoat={0.3} />
+                </mesh>
+                <mesh position={[-0.32, 0.62, 0]} rotation={[0, 0, -0.32]} castShadow>
+                  <boxGeometry args={[0.16, 0.75, 0.52]} />
+                  <meshPhysicalMaterial color="#c8b090" roughness={0.45} clearcoat={0.3} />
+                </mesh>
+                <mesh position={[-0.45, 1.02, 0]} rotation={[0, 0, -0.32]}>
+                  <boxGeometry args={[0.12, 0.2, 0.3]} />
+                  <meshPhysicalMaterial color="#c8b090" roughness={0.45} />
+                </mesh>
+              </group>
+            ))}
+            <mesh position={[-0.8, 0.72, 0]}>
+              <boxGeometry args={[0.6, 0.12, 0.2]} />
+              <meshStandardMaterial color="#5a3a22" roughness={0.4} />
+            </mesh>
+            {/* 前の席の背もたれ（木目と画面） */}
+            {[-0.38, 0.38].map((zz) => (
+              <group key={`f${zz}`} position={[0.55, 0.35, zz]}>
+                <mesh position={[0, 0.65, 0]} rotation={[0, 0, 0.15]}>
+                  <boxGeometry args={[0.18, 0.9, 0.5]} />
+                  <meshPhysicalMaterial color="#c8b090" roughness={0.45} />
+                </mesh>
+                <mesh position={[-0.1, 0.82, 0]} rotation={[0, -Math.PI / 2, 0.0]}>
+                  <planeGeometry args={[0.3, 0.18]} />
+                  <meshStandardMaterial color="#0a1a2a" emissive="#3a8ad8" emissiveIntensity={0.6} />
+                </mesh>
+              </group>
+            ))}
+            {/* ドアの内張り：木目と青いライン */}
+            <mesh position={[-0.2, 0.9, -0.78]}>
+              <boxGeometry args={[2.4, 0.5, 0.04]} />
+              <meshStandardMaterial map={canvasTex('lux_wood', 256, 64, (g) => {
+                g.fillStyle = '#5a3420';
+                g.fillRect(0, 0, 256, 64);
+                for (let i = 0; i < 30; i++) {
+                  g.strokeStyle = `rgba(30,16,8,${0.2 + (i % 3) * 0.1})`;
+                  g.beginPath();
+                  g.moveTo(0, i * 2.2);
+                  g.bezierCurveTo(80, i * 2.2 + 4, 160, i * 2.2 - 4, 256, i * 2.2);
+                  g.stroke();
+                }
+              })} roughness={0.3} />
+            </mesh>
+            <mesh position={[-0.2, 0.66, -0.76]}>
+              <boxGeometry args={[2.4, 0.012, 0.01]} />
+              <meshBasicMaterial color="#4aa8ff" toneMapped={false} />
+            </mesh>
+            {/* 窓：外は夜の高速。照明が後ろへ流れていく */}
+            <mesh position={[-0.2, 1.38, -0.79]}>
+              <planeGeometry args={[2.2, 0.62]} />
+              <meshStandardMaterial color="#0a1024" emissive="#141c34" emissiveIntensity={0.6} />
+            </mesh>
+            {streaks.map((s, i) => {
+              const xx = 1.1 - (((f * 0.09 + s.off) % 2.4));
+              return (
+                <mesh key={i} position={[xx, 1.14 + s.y * 0.6, -0.785]}>
+                  <planeGeometry args={[0.35, 0.012]} />
+                  <meshBasicMaterial color={i % 3 ? '#ffb060' : '#fff0d0'} toneMapped={false} transparent opacity={0.8} />
+                </mesh>
+              );
+            })}
+            {/* ゆったり座ってくつろぐ人（足を組んで、コーヒーを持つ）。手元のカップはこぼれない */}
+            <Human position={[-0.74, -0.2, -0.38]} rotation={[0, Math.PI / 2, 0]} outfit={{shirt: '#e8eef5', pants: '#3a3a44', hair: '#2a2420'}} p={pose({spine: -0.18, head: 0.05 + Math.sin(f * 0.05) * 0.03, lHip: [1.45, 0.1], rHip: [1.45, 0.1], lKn: 1.45, rKn: 1.45, lSh: [0.55, 0.12], lEl: 1.0, rSh: [0.35, 0.15], rEl: 0.7})} lHand={<group position={[0, -0.04, 0.05]}><mesh><cylinderGeometry args={[0.035, 0.03, 0.09, 14]} /><meshStandardMaterial color="#f4f4f0" /></mesh><mesh position={[0, 0.04, 0]} rotation={[-Math.PI / 2, 0, 0]}><circleGeometry args={[0.032, 14]} /><meshStandardMaterial color="#4a2a14" /></mesh></group>} />
+          </>
+        )}
+      </Stage>
+    </AbsoluteFill>
+  );
+};
+
+// ---------- いいところ②：煽られにくい（後ろから詰めてきた車が、距離をとる） ----------
+export const TailgateShot: React.FC<{d: number}> = ({d}) => {
+  const f = useCurrentFrame();
+  const x = cruiseX(f, 25);
+  const z = -2.0;
+  // うしろの車：いったん近づき（車間 約4m）、高級車に気づいて下がる（車間 約30m）
+  const gap = 30 - sm(f / 60) * 25 + sm((f - 95) / 50) * 27;
+  const tx = x - 5.6 - gap;
+  const keys: CamKey[] = [
+    {f: 0, pos: [x - 22, 4.2, -7.2], look: [x - 5, 0.8, z], fov: 48},
+    {f: d, pos: [x - 26, 5.0, -7.6], look: [x - 9, 0.8, z], fov: 50, ease: LIN},
+  ];
+  // 下がるときのブレーキランプ
+  const braking = f > 92 && f < 150 ? 1 : 0;
+  return (
+    <AbsoluteFill>
+      <Stage bg="#0a1030" shadows fog={['#141834', 30, 260]}>
+        <CameraRig keys={keys} />
+        <EnvMap intensity={0.5} />
+        <NightSky />
+        <Expressway />
+        <CarModel kind="luxury" color={LUX} position={[x, 0, z]} spin={-x / 0.37} lights={1} />
+        <CarModel kind="sedan" color="#c8282a" position={[tx, 0, z + Math.sin(f * 0.08) * 0.08 * (1 - sm((f - 95) / 30))]} spin={-tx / 0.32} lights={1 + braking * 1.5} />
+        {/* 近づきすぎたときの、ヘッドライトのまぶしさ */}
+        {gap < 10 && (
+          <mesh position={[tx + 2.4, 0.65, z]} rotation={[0, Math.PI / 2, 0]}>
+            <planeGeometry args={[2.6, 0.8]} />
+            <meshBasicMaterial color="#fff6d8" transparent opacity={0.22 * (1 - gap / 10)} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />
+          </mesh>
+        )}
+        {[0, 1].map((i) => (
+          <CarModel key={i} kind={(['suv', 'truck'] as const)[i]} color={['#f4f4f2', '#eef0f0'][i]} position={[x + 90 - ((f * 1.7 + i * 80) % 200), 0, 3.6 + i * 2]} rotation={[0, Math.PI, 0]} spin={f} lights={1} />
+        ))}
+      </Stage>
+    </AbsoluteFill>
+  );
+};
