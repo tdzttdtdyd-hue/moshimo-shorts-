@@ -881,3 +881,18 @@ export const SFX_ISLE: {at: number; file: string; vol?: number; dur?: number}[] 
   {at: 916 + 4, file: 'rumble', vol: 0.35, dur: 220},
   {at: 916 + 226, file: 'pop', vol: 0.3, dur: 12},
 ];
+
+// もしも日本が社会主義になったら？（ショート）
+// 場面の始まり：s1 66, s2 266, s3 496, s4 756
+export const SFX_SOC: {at: number; file: string; vol?: number; dur?: number}[] = [
+  {at: 10, file: 'pop', vol: 0.3, dur: 12},
+  {at: 66 + 4, file: 'rumble', vol: 0.15, dur: 190},
+  {at: 266 + 8, file: 'ding', vol: 0.3, dur: 25},
+  {at: 496 + 8, file: 'buzz', vol: 0.2, dur: 25},
+  {at: 496 + 126, file: 'pop', vol: 0.3, dur: 12},
+  {at: 756 + 4, file: 'ding', vol: 0.3, dur: 25},
+  {at: 756 + 130, file: 'pop', vol: 0.25, dur: 12},
+  {at: 756 + 250, file: 'hit', vol: 0.2, dur: 10},
+  {at: 756 + 264, file: 'hit', vol: 0.2, dur: 10},
+  {at: 756 + 278, file: 'hit', vol: 0.2, dur: 10},
+];
