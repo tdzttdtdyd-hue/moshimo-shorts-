@@ -828,3 +828,25 @@ export const SFX_FK: {at: number; file: string; vol?: number; dur?: number}[] = 
   {at: 1066 + 10, file: 'wind', vol: 0.25, dur: 280},
   {at: 1066 + 206, file: 'ding', vol: 0.35, dur: 25},
 ];
+
+// もしも四国が無くなったら？（ショート）
+export const SFX_SK: {at: number; file: string; vol?: number; dur?: number}[] = [
+  {at: 0, file: 'rumble', vol: 0.45, dur: 60},
+  {at: 22, file: 'whoosh', vol: 0.45, dur: 25},
+  {at: 40, file: 'glass', vol: 0.3, dur: 30},
+  {at: 66 + 106, file: 'ding', vol: 0.3, dur: 25},
+  {at: 276 + 100, file: 'rumble', vol: 0.4, dur: 80},
+  {at: 276 + 128, file: 'boom', vol: 0.3, dur: 40},
+  {at: 496 + 4, file: 'wind', vol: 0.25, dur: 180},
+  {at: 686 + 70, file: 'pop', vol: 0.22, dur: 10},
+  {at: 686 + 84, file: 'pop', vol: 0.22, dur: 10},
+  {at: 686 + 98, file: 'pop', vol: 0.22, dur: 10},
+  {at: 686 + 112, file: 'pop', vol: 0.22, dur: 10},
+  {at: 686 + 126, file: 'pop', vol: 0.22, dur: 10},
+  {at: 686 + 140, file: 'glass', vol: 0.25, dur: 30},
+  {at: 876 + 80, file: 'whoosh', vol: 0.3, dur: 25},
+  {at: 876 + 90, file: 'wind', vol: 0.2, dur: 90},
+  {at: 1056 + 118, file: 'glass', vol: 0.35, dur: 30},
+  {at: 1056 + 180, file: 'whoosh', vol: 0.3, dur: 25},
+  {at: 1056 + 216, file: 'ding', vol: 0.35, dur: 25},
+];
