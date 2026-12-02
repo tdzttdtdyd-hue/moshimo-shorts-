@@ -8,32 +8,99 @@ import {Tower} from '../three/Landscape';
 import {LIN, sm, textTex} from './kit';
 
 // ---------- 肝臓の CG：健康 → 傷ついた肝臓（ゆっくり回る、医療ホログラムの背景） ----------
+// 肝臓の形：上から見ると、右（画面左側）の大きな右葉から、細くとがる左葉へ。
+// 横隔膜側（上面）はなめらかにふくらみ、下面は平らで少しくぼむ。前のふち（下縁）はうすく鋭い。
+// x: 右葉(-) → 左葉(+)、z: 前(+) / 後(-)
+const outline = (x: number) => {
+  // 前後の幅（z の範囲）：右葉は奥行きが大きく、左葉は細くなる
+  const t = (x + 1) / 2; // 0 = 右葉の端, 1 = 左葉の先
+  const front = 0.78 - 0.5 * Math.pow(t, 1.4) + 0.08 * Math.sin(t * Math.PI);
+  const back = -0.62 + 0.42 * Math.pow(t, 1.8);
+  return {front, back};
+};
+const thick = (x: number, zt: number) => {
+  // zt: 0 = 後ろのふち, 1 = 前のふち。後ろが厚く、前へいくほどうすい
+  const t = (x + 1) / 2;
+  const body = 0.62 * (1 - 0.82 * Math.pow(t, 1.25)) + 0.04;
+  const ap = Math.pow(Math.sin(Math.min(1, zt * 1.05 + 0.02) * Math.PI * 0.5 + Math.PI * 0.5), 0.8) * 0.85 + 0.15;
+  return body * ap;
+};
 const liverGeo = (damage: number) => {
-  const g = new THREE.SphereGeometry(1, 96, 64);
-  const p = g.attributes.position as THREE.BufferAttribute;
-  const cols = new Float32Array(p.count * 3);
-  const healthy = new THREE.Color('#8a2a22'), sick = new THREE.Color('#b8863a'), c = new THREE.Color();
-  for (let i = 0; i < p.count; i++) {
-    let x = p.getX(i), y = p.getY(i), z = p.getZ(i);
-    // 右葉は大きく、左葉は細くとがる。下面は平ら、上面はふくらむ
-    const right = x > 0 ? 1.0 : 0.62 + 0.38 * Math.max(0, 1 + x);
-    x *= 1.75;
-    y *= 0.72 * right * (y > 0 ? 1 : 0.55);
-    z *= 0.95 * right;
-    y -= (x / 1.75) * 0.18;
-    // 表面のうねり。傷つくと、こぶ（結節）が増える
-    const n = fbm3(x * 1.6, y * 1.6, z * 1.6, 3, 3);
-    const nod = damage * Math.max(0, fbm3(x * 6, y * 6, z * 6, 9, 2)) * 0.22;
-    const s = 1 + n * 0.04 + nod;
-    p.setXYZ(i, x * s, y * s, z * s);
-    c.copy(healthy).lerp(sick, damage * (0.7 + 0.3 * Math.max(0, n * 3)));
-    c.offsetHSL(0, 0, n * 0.06 - nod * 0.4);
-    cols.set([c.r, c.g, c.b], i * 3);
+  const NU = 140, NV = 70;
+  const pos: number[] = [], col: number[] = [], idx: number[] = [];
+  const healthy = new THREE.Color('#6e1f1a'), healthy2 = new THREE.Color('#8a2e24'), sick = new THREE.Color('#b8883e'), sick2 = new THREE.Color('#8a5a2a');
+  const c = new THREE.Color();
+  // 上面と下面を、まわりのふちでつなぐ1枚の面（u: x方向、v: 0〜1 で下面→ふち→上面→ふち）
+  for (let j = 0; j <= NV; j++) {
+    const v = j / NV; // 0..1 を一周
+    const ang = v * Math.PI * 2;
+    for (let i = 0; i <= NU; i++) {
+      const u = i / NU;
+      // 右葉の端と左葉の先を丸くするため、x を端でしぼる
+      const x = -1 + 2 * u;
+      const {front, back} = outline(x);
+      const endK = Math.sin(u * Math.PI); // 両端で 0
+      const zc = (front + back) / 2, zr = ((front - back) / 2) * Math.pow(endK, 0.35);
+      const z = zc + Math.cos(ang) * zr;
+      const zt = (z - back) / Math.max(0.01, front - back);
+      const h = thick(x, zt) * Math.pow(endK, 0.45);
+      let y = Math.sin(ang);
+      // 上面はふくらみ、下面は平らぎみ（右葉の下に少しくぼみ）
+      y = y > 0 ? y * h : y * h * 0.38 - (x < 0 ? 0.04 * Math.sin(u * Math.PI * 2) * (1 - zt) : 0);
+      // 鎌状間膜のあたり（x≈0.15）で上面がわずかにくぼむ
+      if (y > 0) y -= 0.05 * Math.exp(-Math.pow((x - 0.15) / 0.06, 2)) * h * 3;
+      // 前のふちの切れこみ（肝円索の切痕）
+      let zz = z;
+      // 左葉の先は少し上（後ろ）へそり上がる
+      const tt = (x + 1) / 2;
+      if (tt > 0.55) zz -= 0.16 * Math.pow((tt - 0.55) / 0.45, 2);
+      if (zt > 0.85) zz -= 0.07 * Math.exp(-Math.pow((x - 0.12) / 0.05, 2));
+      // 表面の小さなゆらぎと、傷んだときの結節（こぶ）
+      const n = fbm3(x * 2.4, y * 2.4, zz * 2.4, 3, 3);
+      const nod = damage * Math.max(0, fbm3(x * 9, y * 9, zz * 9, 9, 2) - 0.05) * 0.16;
+      const sc = (1 + n * 0.02) * (1 - damage * 0.1);
+      const nx = x * 1.55, ny = y, nz = zz;
+      const len = Math.hypot(nx, ny * 1.4, nz) || 1;
+      pos.push(nx * sc + (nx / len) * nod, ny * sc + (ny / len) * nod * 1.4, nz * sc + (nz / len) * nod);
+      const k = 0.5 + 0.5 * n * 3;
+      c.copy(healthy).lerp(healthy2, Math.max(0, Math.min(1, k)));
+      if (damage > 0) {
+        const s = sick.clone().lerp(sick2, Math.max(0, Math.min(1, k + nod * 4)));
+        c.lerp(s, damage * 0.85);
+        c.offsetHSL(0, -0.05 * damage, -nod * 0.5);
+      }
+      // 前面の鎌状間膜：うすい白いすじ
+      if (y > 0) c.lerp(new THREE.Color('#e8c8b8'), 0.55 * Math.exp(-Math.pow((x - 0.15) / 0.012, 2)) * (1 - damage * 0.6));
+      col.push(c.r, c.g, c.b);
+    }
   }
-  g.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+  for (let j = 0; j < NV; j++)
+    for (let i = 0; i < NU; i++) {
+      const a = j * (NU + 1) + i, b = a + NU + 1;
+      idx.push(a, b, a + 1, b, b + 1, a + 1);
+    }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.setIndex(idx);
   g.computeVertexNormals();
   return g;
 };
+
+// 胆のう（右葉の下面、前のふちから少しのぞく）
+const gallGeo = (() => {
+  let gg: THREE.LatheGeometry | null = null;
+  return () => {
+    if (gg) return gg;
+    const pts: THREE.Vector2[] = [];
+    for (let i = 0; i <= 20; i++) {
+      const t = i / 20;
+      pts.push(new THREE.Vector2(Math.sin(t * Math.PI) * (0.06 + 0.1 * t) + 0.001, t * 0.42));
+    }
+    gg = new THREE.LatheGeometry(pts, 24);
+    return gg;
+  };
+})();
 
 export const LiverShot: React.FC<{d: number; damage: number; heal?: number}> = ({d, damage, heal = 0}) => {
   const f = useCurrentFrame();
@@ -43,20 +110,23 @@ export const LiverShot: React.FC<{d: number; damage: number; heal?: number}> = (
   ];
   const geoA = useMemo(() => liverGeo(0), []);
   const geoB = useMemo(() => liverGeo(1), []);
-  const dmg = Math.max(0, damage - heal * sm(f / d) * 0.25);
+  void heal;
+  const dmg = damage;
+  // 正面から見た座標（右葉は画面の左）。血管は肝臓のうしろ・下面の肝門に集まる
   const vessels = useMemo(() => {
-    const r = mulberry32(3);
-    const a: THREE.TubeGeometry[] = [];
-    for (let i = 0; i < 7; i++) {
-      const pts = [new THREE.Vector3(-0.2, -0.3, 0.2)];
-      let p = pts[0].clone();
-      for (let k = 0; k < 5; k++) {
-        p = p.clone().add(new THREE.Vector3((r() - 0.3) * 0.7, (r() - 0.4) * 0.25, (r() - 0.5) * 0.5));
-        pts.push(p);
-      }
-      a.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.035 - i * 0.003, 8, false));
-    }
-    return a;
+    const tube = (pts: [number, number, number][], r: number) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))), 48, r, 14, false);
+    return [
+      // 下大静脈：うしろを縦に通る
+      {g: tube([[-0.42, -1.25, -0.42], [-0.4, -0.5, -0.46], [-0.38, 0.3, -0.44], [-0.36, 1.0, -0.36]], 0.085), c: '#3a4ab8', e: '#141c5a'},
+      // 門脈：下から肝門へ入り、左右に分かれる
+      {g: tube([[0.05, -1.3, -0.12], [0.0, -0.85, -0.2], [-0.08, -0.45, -0.3]], 0.07), c: '#5a4aa8', e: '#1e1a4a'},
+      {g: tube([[-0.08, -0.45, -0.3], [-0.5, -0.3, -0.34]], 0.045), c: '#5a4aa8', e: '#1e1a4a'},
+      {g: tube([[-0.08, -0.45, -0.3], [0.45, -0.22, -0.28]], 0.04), c: '#5a4aa8', e: '#1e1a4a'},
+      // 肝動脈
+      {g: tube([[0.25, -1.3, 0.0], [0.15, -0.85, -0.08], [0.02, -0.5, -0.22]], 0.03), c: '#d02a30', e: '#5a0a10'},
+      // 総胆管：胆のうの近くから下へ
+      {g: tube([[-0.22, -0.5, -0.15], [-0.15, -0.9, -0.05], [-0.1, -1.3, 0.02]], 0.028), c: '#4a8a3a', e: '#14300e'},
+    ];
   }, []);
   const label = textTex(`liverlabel${damage > 0.5 ? 1 : 0}`, [damage > 0.5 ? '傷ついた肝臓' : '健康な肝臓'], {w: 512, h: 96, bg: 'rgba(0,0,0,0)', fg: damage > 0.5 ? '#ffc86a' : '#9ae8ff', size: 56});
   return (
@@ -75,21 +145,26 @@ export const LiverShot: React.FC<{d: number; damage: number; heal?: number}> = (
             <meshBasicMaterial color="#3ab8ff" transparent opacity={0.5} toneMapped={false} />
           </mesh>
         ))}
-        <group rotation={[0.1, f * 0.008, 0.05]}>
-          <mesh geometry={geoA}>
-            <meshPhysicalMaterial vertexColors roughness={0.32} clearcoat={0.7} clearcoatRoughness={0.25} transparent opacity={1 - dmg} sheen={0.5} sheenColor={new THREE.Color('#ff8a7a')} />
-          </mesh>
-          {dmg > 0.01 && (
-            <mesh geometry={geoB}>
-              <meshPhysicalMaterial vertexColors roughness={0.55} clearcoat={0.3} transparent opacity={dmg} />
+        <group position={[0, 0.22, 0]} rotation={[0.08, Math.sin(f * 0.006) * 0.6, 0]} scale={1.15}>
+          {dmg < 0.5 ? (
+            <mesh geometry={geoA} rotation={[Math.PI / 2, 0, 0]}>
+              <meshPhysicalMaterial vertexColors roughness={0.38} clearcoat={0.9} clearcoatRoughness={0.18} sheen={0.6} sheenColor={new THREE.Color('#ff9a8a')} sheenRoughness={0.5} />
+            </mesh>
+          ) : (
+            <mesh geometry={geoB} rotation={[Math.PI / 2, 0, 0]}>
+              <meshPhysicalMaterial vertexColors roughness={0.6} clearcoat={0.35} clearcoatRoughness={0.4} />
             </mesh>
           )}
-          {/* 血管 */}
-          {vessels.map((g, i) => (
-            <mesh key={i} geometry={g}>
-              <meshStandardMaterial color={i % 2 ? '#3a5ad8' : '#c82a3a'} roughness={0.4} emissive={i % 2 ? '#1a2a8a' : '#6a0a1a'} emissiveIntensity={0.4} />
+          {/* 肝門の血管と胆管 */}
+          {vessels.map((v, i) => (
+            <mesh key={i} geometry={v.g}>
+              <meshPhysicalMaterial color={v.c} roughness={0.35} clearcoat={0.6} emissive={v.e} emissiveIntensity={0.35} />
             </mesh>
           ))}
+          {/* 胆のう */}
+          <mesh geometry={gallGeo()} position={[-0.52, -0.95, -0.05]} rotation={[-0.35, 0, -0.25]}>
+            <meshPhysicalMaterial color={damage > 0.5 ? '#6a8a3a' : '#4a8a4a'} roughness={0.3} clearcoat={0.8} transparent opacity={0.92} />
+          </mesh>
         </group>
         {/* スキャンの光の帯 */}
         <mesh position={[0, -1.3 + ((f * 0.02) % 2.6), 0]} rotation={[-Math.PI / 2, 0, 0]}>

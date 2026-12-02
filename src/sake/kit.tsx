@@ -197,7 +197,18 @@ export const textTex = (key: string, lines: string[], opt: {w?: number; h?: numb
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     if (opt.vertical) {
+      // 縦書き：長音・波線・かっこは90度回す。小さい「ゃ」などは右上へ寄せる
       const chars = [...lines[0]];
-      chars.forEach((ch, i) => g.fillText(ch, w / 2, (h / (chars.length + 0.6)) * (i + 0.8)));
+      const ROT = 'ー－―～〜（）「」『』…';
+      const SMALL = 'ぁぃぅぇぉゃゅょっァィゥェォャュョッ';
+      chars.forEach((ch, i) => {
+        const x = w / 2, y = (h / (chars.length + 0.6)) * (i + 0.8);
+        g.save();
+        g.translate(x, y);
+        if (ROT.includes(ch)) g.rotate(Math.PI / 2);
+        else if (SMALL.includes(ch)) g.translate(size * 0.12, -size * 0.12);
+        g.fillText(ch, 0, 0);
+        g.restore();
+      });
     } else lines.forEach((l, i) => g.fillText(l, w / 2, h / 2 + (i - (lines.length - 1) / 2) * size * 1.15));
   });
