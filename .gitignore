@@ -85,3 +85,11 @@ out/soc/seg/
 out/soc/raw.mp4
 out/soc/audio.wav
 out/soc/check/
+out/lux/seg/
+out/lux/raw.mp4
+out/lux/audio.wav
+out/lux/check/
+out/snow/seg/
+out/snow/raw.mp4
+out/snow/audio.wav
+out/snow/check/
