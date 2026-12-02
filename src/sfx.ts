@@ -867,3 +867,17 @@ export const SFX_CAR: {at: number; file: string; vol?: number; dur?: number}[] =
   {at: 856 + 212, file: 'coins', vol: 0.2, dur: 40},
   {at: 856 + 326, file: 'pop', vol: 0.3, dur: 12},
 ];
+
+// もしも50人で無人島に取り残されたら？（ショート）
+// 場面の始まり：s1 66, s2 256, s3 486, s4 696, s5 916
+export const SFX_ISLE: {at: number; file: string; vol?: number; dur?: number}[] = [
+  {at: 0, file: 'wind', vol: 0.25, dur: 250},
+  {at: 20, file: 'whoosh', vol: 0.35, dur: 25},
+  {at: 66 + 4, file: 'ding', vol: 0.25, dur: 25},
+  {at: 256 + 4, file: 'ding', vol: 0.25, dur: 25},
+  {at: 256 + 112, file: 'whoosh', vol: 0.3, dur: 25},
+  {at: 486 + 4, file: 'ding', vol: 0.25, dur: 25},
+  {at: 696 + 4, file: 'ding', vol: 0.25, dur: 25},
+  {at: 916 + 4, file: 'rumble', vol: 0.35, dur: 220},
+  {at: 916 + 226, file: 'pop', vol: 0.3, dur: 12},
+];
