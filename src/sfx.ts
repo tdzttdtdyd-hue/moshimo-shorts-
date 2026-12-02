@@ -896,3 +896,16 @@ export const SFX_SOC: {at: number; file: string; vol?: number; dur?: number}[] =
   {at: 756 + 264, file: 'hit', vol: 0.2, dur: 10},
   {at: 756 + 278, file: 'hit', vol: 0.2, dur: 10},
 ];
+
+// もしも高級車を買ったら？（ショート）
+// 場面の始まり：s1 66, s2 266, s3 506, s4 706
+export const SFX_LUX: {at: number; file: string; vol?: number; dur?: number}[] = [
+  {at: 6, file: 'glass', vol: 0.3, dur: 30},
+  {at: 66 + 106, file: 'coins', vol: 0.25, dur: 40},
+  {at: 266 + 4, file: 'whoosh', vol: 0.3, dur: 25},
+  {at: 266 + 30, file: 'coin', vol: 0.3, dur: 30},
+  {at: 506 + 10, file: 'buzz', vol: 0.15, dur: 25},
+  {at: 706 + 120, file: 'ding', vol: 0.3, dur: 25},
+  {at: 706 + 248, file: 'hit', vol: 0.45, dur: 15},
+  {at: 706 + 250, file: 'boom', vol: 0.15, dur: 30},
+];
