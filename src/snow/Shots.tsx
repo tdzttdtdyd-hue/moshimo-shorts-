@@ -136,13 +136,17 @@ export const SnowHouse: React.FC<{p: [number, number, number]; ry?: number; wall
         <planeGeometry args={[1.1, 1.0]} />
         <meshStandardMaterial color="#ffe0a8" emissive="#ffc070" emissiveIntensity={lit} />
       </mesh>
-      {/* 開く窓（2 階の出口） */}
-      <group position={[-0.55, 0, 0.09]} rotation={[0, -open * 1.4, 0]}>
-        <mesh position={[0.275, 0, 0]}>
-          <boxGeometry args={[0.55, 1.0, 0.03]} />
-          <meshPhysicalMaterial color="#a8c8e0" roughness={0.05} transparent opacity={0.5} />
+      {/* 引き違いの窓（2 階の出口）：開くと横にすべり、中の部屋が見える */}
+      {open > 0 && (
+        <mesh position={[-0.27, 0, 0.07]}>
+          <planeGeometry args={[0.54 * open, 1.0]} />
+          <meshStandardMaterial color="#14100c" emissive="#ffb060" emissiveIntensity={0.08} />
         </mesh>
-      </group>
+      )}
+      <mesh position={[-0.275 + open * 0.55, 0, 0.1]}>
+        <boxGeometry args={[0.55, 1.0, 0.03]} />
+        <meshPhysicalMaterial color="#a8c8e0" roughness={0.05} transparent opacity={0.5} />
+      </mesh>
       <mesh position={[0, 0, 0.1]}>
         <boxGeometry args={[0.04, 1.0, 0.03]} />
         <meshStandardMaterial color="#f0ece4" />
@@ -416,49 +420,98 @@ export const WallShot: React.FC<{d: number}> = ({d}) => {
   );
 };
 
+// 窓からはい出して、立ち上がり、歩き出す人（t = 窓が開いてからのフレーム）
+const Escaper: React.FC<{base: [number, number, number]; t: number; ry?: number; outfit: Outfit; bag?: boolean; walkDir?: [number, number]}> = ({base, t, ry = 0, outfit, bag = true, walkDir = [0.6, 0.8]}) => {
+  if (t <= 0) return null;
+  const crawl = sm(t / 34); // 窓の中から外へ
+  const stand = sm((t - 34) / 18); // 立ち上がる
+  const wt = Math.max(0, t - 54);
+  const dist = (wt * 1.1) / 30;
+  const lie = 1 - stand;
+  const pos: [number, number, number] = [
+    base[0] + walkDir[0] * dist,
+    base[1] + 0.25 * lie,
+    base[2] - 0.6 + crawl * 1.1 + walkDir[1] * dist,
+  ];
+  const p: Pose = wt > 0 ? walkPose((dist / 1.5) * Math.PI * 2) : pose({lSh: [2.4 * lie + 0.3, 0.3], rSh: [2.0 * lie + 0.3, 0.3], lEl: 0.4, rEl: 0.4, lKn: 0.6 * lie, rKn: 0.9 * lie, lHip: [0.4 * lie, 0.1], rHip: [0.6 * lie, 0.1], head: -0.3 * lie});
+  const face = wt > 0 ? Math.atan2(walkDir[0], walkDir[1]) : ry;
+  return (
+    <group position={pos} rotation={[1.35 * lie, face, 0]}>
+      <group position={[0, -0.9 * lie, 0]}>
+        <Human outfit={outfit} p={p} rHand={bag ? <mesh position={[0, -0.18, 0]}><boxGeometry args={[0.38, 0.28, 0.1]} /><meshStandardMaterial color="#1a1412" /></mesh> : undefined} />
+      </group>
+    </group>
+  );
+};
+
 // 4. オチ：家が 2 階まで雪に埋まり、2 階の窓から出勤
 export const WindowShot: React.FC<{d: number; openAt: number}> = ({d, openAt}) => {
   const f = useCurrentFrame();
   const keys: CamKey[] = [
-    {f: 0, pos: [2, 4.5, 14], look: [0, 4, 0], fov: 50},
-    {f: openAt, pos: [1.5, 4.6, 10.5], look: [0, 4.3, 3], fov: 48, ease: LIN},
-    {f: d, pos: [5, 5.0, 12], look: [1, 4.2, 5], fov: 50, ease: LIN},
+    {f: 0, pos: [9, 7.5, 20], look: [0, 4.5, 0], fov: 50},
+    {f: openAt - 10, pos: [5, 5.4, 11], look: [0, 4.3, 3], fov: 48, ease: LIN},
+    {f: openAt + 70, pos: [4.2, 4.9, 8.6], look: [0, 4.2, 3.6], fov: 46, ease: LIN},
+    {f: d, pos: [10, 8.5, 18], look: [1, 4.0, 3], fov: 50, ease: LIN},
   ];
   const D = 3.6; // 積雪（1 階はまるごと雪の下）
-  const open = sm((f - openAt) / 18);
-  // 窓から出てくる人：はい出して、立ち上がり、カバンを持って歩いていく
-  const t = Math.max(0, f - openAt - 20);
-  const climb = sm(t / 30);
-  const walkT = Math.max(0, t - 40);
-  const px = Math.min(8, walkT * 0.035);
-  const pz = 3.5 + climb * 0.8 + walkT * 0.03;
-  const pp: Pose = walkT > 0 ? walkPose(walkT * 0.16) : pose({spine: 0.9 * (1 - climb), lSh: [1.6 * (1 - climb), 0.2], rSh: [1.6 * (1 - climb), 0.2], lHip: [0.8 * (1 - climb), 0.1], rHip: [0.8 * (1 - climb), 0.1], lKn: 0.8 * (1 - climb), rKn: 0.8 * (1 - climb)});
+  const open = sm((f - openAt) / 14);
+  const t = f - openAt - 12;
+  const walkT = Math.max(0, t - 54);
   return (
     <AbsoluteFill>
-      <Stage bg="#c8d0da" shadows fog={['#dfe4ea', 18, 80]}>
+      <Stage bg="#c8d0da" shadows fog={['#dfe4ea', 24, 90]}>
         <CameraRig keys={keys} />
-        <SnowLight target={[0, D, 2]} size={20} />
+        <SnowLight target={[0, D, 2]} size={24} />
         <SnowGround depth={D} />
-        <SnowHouse p={[0, 0, 0]} snow={2.6} openWindow={open} />
-        <SnowHouse p={[-13, 0, -7]} snow={2.6} wall="#a8b8c8" roof="#7a3a2a" />
-        <SnowHouse p={[13, 0, -6]} snow={2.6} wall="#e0d4c0" roof="#3a5a4a" />
-        {/* 2 階の窓の前に掘ったくぼみ */}
-        <mesh position={[0, D - 0.05, 4.3]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-          <circleGeometry args={[1.1, 28]} />
-          <meshStandardMaterial color="#dfe6f0" roughness={1} />
+        <SnowHouse p={[0, 0, 0]} snow={2.2} openWindow={open} />
+        <SnowHouse p={[-13, 0, -5]} snow={2.2} wall="#a8b8c8" roof="#7a3a2a" openWindow={sm((f - openAt - 60) / 14)} />
+        <SnowHouse p={[13, 0, -6]} snow={2.2} wall="#e0d4c0" roof="#3a5a4a" />
+        {/* 雪に埋まった車（屋根だけが出ている）・電柱・縦型信号 */}
+        {[[5.5, 7.5], [-6, 8.5]].map(([x, z], i) => (
+          <group key={i} position={[x, D - 0.25, z]} rotation={[0, 0.3 + i, 0]}>
+            <mesh scale={[2.2, 0.45, 1.1]} castShadow receiveShadow>
+              <sphereGeometry args={[1, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2]} />
+              <meshStandardMaterial color={SNOW} roughness={0.9} />
+            </mesh>
+            <mesh position={[0.9, 0.22, 0.9]}>
+              <boxGeometry args={[0.12, 0.1, 0.14]} />
+              <meshStandardMaterial color={i ? '#c83a3a' : '#2a4a8a'} metalness={0.5} roughness={0.3} />
+            </mesh>
+          </group>
+        ))}
+        {[-8, 8].map((x) => (
+          <group key={x} position={[x, 0, -12]}>
+            <mesh position={[0, 5, 0]} castShadow>
+              <cylinderGeometry args={[0.12, 0.16, 10, 10]} />
+              <meshStandardMaterial color="#9a968c" roughness={0.9} />
+            </mesh>
+            <mesh position={[0, 9.2, 0]} castShadow>
+              <boxGeometry args={[1.6, 0.12, 0.12]} />
+              <meshStandardMaterial color="#6a6660" />
+            </mesh>
+          </group>
+        ))}
+        <mesh position={[0, 8.9, -12]} rotation={[0, 0, Math.PI / 2]}>
+          <cylinderGeometry args={[0.015, 0.015, 16, 4]} />
+          <meshStandardMaterial color="#2a2a2a" />
         </mesh>
-        {f > openAt + 20 && (
-          <Human position={[px, D - 0.02 + (walkT > 0 ? 0 : -0.3 * (1 - climb)), pz]} rotation={[0, walkT > 0 ? Math.PI / 2 - 0.3 : 0, 0]} outfit={{shirt: '#2a2c34', pants: '#2a2c34', hair: '#1a1410'}} p={pp} rHand={<mesh position={[0, -0.18, 0]}><boxGeometry args={[0.38, 0.28, 0.1]} /><meshStandardMaterial color="#1a1412" /></mesh>} />
-        )}
+        {/* 2 階の窓の前を少し掘ったくぼみ */}
+        <mesh position={[0, D - 0.04, 4.3]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+          <circleGeometry args={[1.2, 28]} />
+          <meshStandardMaterial color="#dbe2ec" roughness={1} />
+        </mesh>
+        {/* 窓からはい出して出勤する人、となりの家の人もあとから */}
+        <Escaper base={[0, D, 4.1]} t={t} outfit={{shirt: '#2a2c34', pants: '#2a2c34', hair: '#1a1410'}} />
+        <Escaper base={[-13, D, -0.9]} t={f - openAt - 72} outfit={{shirt: '#c83a3a', pants: '#2a2c34', hair: '#1a1410'}} walkDir={[0.9, 0.5]} />
         {/* 足あと */}
         {walkT > 0 &&
-          Array.from({length: Math.min(30, Math.floor(walkT / 8))}).map((_, i) => (
-            <mesh key={i} position={[i * 0.28, D + 0.01, 4.3 + i * 0.24 + (i % 2 ? 0.1 : -0.1)]} rotation={[-Math.PI / 2, 0, 0.6]}>
+          Array.from({length: Math.min(40, Math.floor(walkT / 7))}).map((_, i) => (
+            <mesh key={i} position={[0.6 * (i * 0.25) + (i % 2 ? 0.08 : -0.08), D + 0.01, 4.6 + 0.8 * (i * 0.25)]} rotation={[-Math.PI / 2, 0, -0.65]}>
               <planeGeometry args={[0.12, 0.26]} />
-              <meshStandardMaterial color="#c8d0dc" />
+              <meshStandardMaterial color="#bcc6d4" />
             </mesh>
           ))}
-        <Snowfall f={f} center={[0, D, 2]} area={[24, 12, 24]} n={900} />
+        <Snowfall f={f} center={[0, D, 2]} area={[30, 12, 30]} n={1100} />
       </Stage>
     </AbsoluteFill>
   );
