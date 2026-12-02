@@ -65,3 +65,7 @@ out/sake/raw.mp4
 out/sake/check/
 out/sake/video_noaudio.mp4
 out/sake/audio.wav
+out/sakes/seg/
+out/sakes/raw.mp4
+out/sakes/audio.wav
+out/sakes/check/
