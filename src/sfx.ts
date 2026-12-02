@@ -909,3 +909,17 @@ export const SFX_LUX: {at: number; file: string; vol?: number; dur?: number}[] =
   {at: 706 + 248, file: 'hit', vol: 0.45, dur: 15},
   {at: 706 + 250, file: 'boom', vol: 0.15, dur: 30},
 ];
+
+// もしも降雪量が2倍になったら？（ショート）
+// 場面の始まり：s1 66, s2 276, s3 496, s4 716
+export const SFX_SNOW: {at: number; file: string; vol?: number; dur?: number}[] = [
+  {at: 0, file: 'wind', vol: 0.3, dur: 270},
+  {at: 66 + 110, file: 'ding', vol: 0.3, dur: 25},
+  {at: 276 + 30, file: 'hit', vol: 0.2, dur: 12},
+  {at: 276 + 60, file: 'hit', vol: 0.2, dur: 12},
+  {at: 276 + 90, file: 'hit', vol: 0.2, dur: 12},
+  {at: 496 + 4, file: 'rumble', vol: 0.25, dur: 200},
+  {at: 716 + 4, file: 'wind', vol: 0.25, dur: 370},
+  {at: 716 + 150, file: 'pop', vol: 0.3, dur: 12},
+  {at: 716 + 256, file: 'ding', vol: 0.3, dur: 25},
+];

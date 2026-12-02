@@ -35,6 +35,8 @@ import {KtVideo} from './kt/KtVideo';
 import {OsVideo} from './os/OsVideo';
 import {AiVideo} from './ai/AiVideo';
 import {FkVideo} from './fk/FkVideo';
+import {SnowVideo} from './snow/SnowVideo';
+import {TOTAL_FRAMES as SNOW_FRAMES} from './snow/script';
 import {LuxVideo} from './lux/LuxVideo';
 import {TOTAL_FRAMES as LUX_FRAMES} from './lux/script';
 import {SocVideo} from './soc/SocVideo';
@@ -135,6 +137,7 @@ export const Root: React.FC = () => (
     <Composition id="IsleShort" component={IsleVideo} durationInFrames={ISLE_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{withSfx: true, withBgm: true}} />
     <Composition id="SocialismShort" component={SocVideo} durationInFrames={SOC_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{withSfx: true, withBgm: true}} />
     <Composition id="LuxuryShort" component={LuxVideo} durationInFrames={LUX_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{withSfx: true, withBgm: true}} />
+    <Composition id="SnowShort" component={SnowVideo} durationInFrames={SNOW_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{withSfx: true, withBgm: true}} />
     <Composition id="FukuokaShort" component={FkVideo} durationInFrames={FK_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{withSfx: true, withBgm: true}} />
     <Composition id="DaniShort" component={DaniVideo} durationInFrames={DANI_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{withSfx: true, withBgm: true}} />
     <Composition id="HaeShort" component={HaeVideo} durationInFrames={HAE_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{withSfx: true, withBgm: true}} />
