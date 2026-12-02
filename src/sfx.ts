@@ -850,3 +850,20 @@ export const SFX_SK: {at: number; file: string; vol?: number; dur?: number}[] = 
   {at: 1056 + 180, file: 'whoosh', vol: 0.3, dur: 25},
   {at: 1056 + 216, file: 'ding', vol: 0.35, dur: 25},
 ];
+
+// もしも地球上から車が無くなったら？（ショート）
+export const SFX_CAR: {at: number; file: string; vol?: number; dur?: number}[] = [
+  {at: 0, file: 'rumble', vol: 0.3, dur: 34},
+  {at: 34, file: 'whoosh', vol: 0.45, dur: 25},
+  {at: 40, file: 'glass', vol: 0.3, dur: 30},
+  {at: 66 + 108, file: 'ding', vol: 0.3, dur: 25},
+  {at: 266 + 4, file: 'wind', vol: 0.2, dur: 190},
+  {at: 466 + 80, file: 'whoosh', vol: 0.35, dur: 25},
+  {at: 466 + 96, file: 'hit', vol: 0.3, dur: 10},
+  {at: 466 + 104, file: 'hit', vol: 0.25, dur: 10},
+  {at: 466 + 112, file: 'hit', vol: 0.25, dur: 10},
+  {at: 676 + 10, file: 'whistle', vol: 0.12, dur: 90},
+  {at: 856 + 106, file: 'ding', vol: 0.35, dur: 25},
+  {at: 856 + 212, file: 'coins', vol: 0.2, dur: 40},
+  {at: 856 + 326, file: 'pop', vol: 0.3, dur: 12},
+];
