@@ -138,3 +138,18 @@
 - 高級車を買ったら（オチA：維持費＋機械式駐車場に入らない）`out/lux/lux_short.mp4` 36秒：映り込み（src/three/EnvMap.tsx）
 - 降雪量が2倍（オチA：2階の窓から出勤）`out/snow/snow_short.mp4` 37秒
 - いずれも検証すべて合格
+
+## ナレーションつきショート 11本（VOICEVOX:青山龍星）
+- 共通の土台：`src/narr/NarrShort.tsx`（テロップ・題名・BGM の下げ・効果音・注意書き・クレジット）、ナレーションは `scripts/make-narration.py`
+- 富士山が噴火したら（オチA：次の噴火はいつ？）`out/fujin/fujin_short.mp4` 42秒：もとの `src/fuji`（FujiShort）はそのまま残し、新しい方は `src/fujin`
+- 琵琶湖が干上がったら（オチB：発掘ブーム）`out/biwa/biwa_short.mp4`
+- 新幹線が止まったら（オチB：会議はオンラインに）`out/shin/shin_short.mp4` 43秒
+- 消費税0%（オチB：誰が払う？）`out/tax/tax_short.mp4`
+- 週休3日（オチB：休み明けの朝がつらい）`out/week/week_short.mp4`
+- コンビニが24時間営業をやめたら（オチC：星がよく見える）`out/konbini/konbini_short.mp4` 39秒：色つきの天の川
+- 蚊が消えたら（オチB：最後の1匹、たたく？）`out/mosq/mosq_short.mp4` 39秒：マラリアの場面は衛星画像の地球儀、手を作りこみ
+- 1日が30時間（オチC：1年292日、誕生日が早く来る）`out/day30/day30_short.mp4` 37秒
+- 人間が冬眠（オチB：春に宅配便が山積み）`out/hiber/hiber_short.mp4` 38秒：毛なみのあるクマ
+- スマホが消えたら（オチB：夕ごはんが長くなる）`out/nophone/nophone_short.mp4` 39秒：以前のスマホの動画とは別（`src/nophone`）
+- 人口が半分（オチA：満員電車はなくなる…が電車もなくなる）`out/halfpop/halfpop_short.mp4` 37秒
+- いずれも検証すべて合格（静止区間が出たものは場面に動きを足して書き出し直し）
