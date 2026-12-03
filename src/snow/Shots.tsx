@@ -59,7 +59,7 @@ export const Snowfall: React.FC<{f: number; n?: number; area?: [number, number, 
   pa.needsUpdate = true;
   return (
     <points geometry={geo}>
-      <pointsMaterial color="#ffffff" size={0.09} sizeAttenuation transparent opacity={0.9} depthWrite={false} />
+      <pointsMaterial color="#ffffff" size={0.07} sizeAttenuation transparent opacity={0.9} depthWrite={false} />
     </points>
   );
 };
