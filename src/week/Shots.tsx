@@ -6,7 +6,7 @@ import {CameraRig, CamKey} from '../lib/CameraRig';
 import {SkyDome} from '../three/Landscape';
 import {Human, pose, walkPose, Outfit, Pose} from '../three/Human';
 import {walkAlong} from '../three/Walk';
-import {mulberry32} from '../lib/rand';
+import {mulberry32, fbm3} from '../lib/rand';
 import {canvasTex} from '../sake/kit';
 import {EnvMap} from '../three/EnvMap';
 
@@ -299,8 +299,9 @@ export const ResortShot: React.FC<{d: number}> = ({d}) => {
 export const BedShot: React.FC<{d: number}> = ({d}) => {
   const f = useCurrentFrame();
   const keys: CamKey[] = [
-    {f: 0, pos: [2.4, 2.3, 3.4], look: [0.2, 0.55, -0.3], fov: 46},
-    {f: d, pos: [2.0, 2.5, 3.0], look: [0.3, 0.55, -0.4], fov: 44, ease: LIN},
+    {f: 0, pos: [2.6, 2.2, 3.4], look: [0.1, 0.55, -0.2], fov: 46},
+    {f: Math.round(d * 0.55), pos: [1.9, 1.6, 2.2], look: [0.3, 0.6, -0.4], fov: 44, ease: LIN},
+    {f: d, pos: [1.5, 1.25, 1.2], look: [0.5, 0.62, -0.6], fov: 42, ease: LIN},
   ];
   // 目覚まし：鳴る（ゆれる）→ 手がのびて止める → また鳴る
   const ring = (f % 90) < 50;
@@ -314,6 +315,38 @@ export const BedShot: React.FC<{d: number}> = ({d}) => {
     g.textAlign = 'center';
     g.fillText(Math.floor(f / 30) % 2 ? '7:00' : '7 00', 128, 96);
   });
+  // 掛け布団：中の人がもぞもぞ動く（体のふくらみが左右に寝返り）、しわ、ベッドの横に垂れる
+  const squirm = Math.sin(f * 0.07) * 0.08 + Math.sin(f * 0.023) * 0.06;
+  const curl = 0.5 + 0.5 * Math.sin(f * 0.05);
+  const duvet = useMemo(() => {
+    const g = new THREE.PlaneGeometry(1.5, 1.75, 60, 70);
+    g.rotateX(-Math.PI / 2);
+    return g;
+  }, []);
+  {
+    const p = duvet.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const x0 = (i % 61) / 60 * 1.5 - 0.75;
+      const z0 = Math.floor(i / 61) / 70 * 1.75 - 0.875;
+      const ax = Math.abs(x0);
+      // 横に垂れる部分
+      const over = Math.max(0, ax - 0.56);
+      const x = over > 0 ? Math.sign(x0) * (0.56 + Math.min(over, 0.05)) : x0;
+      let y = 0.52 - Math.min(over * 2.2, 0.28);
+      // 体のふくらみ（肩・腰・ひざ）
+      const bx = 0.04 + squirm;
+      const body =
+        Math.exp(-Math.pow((x0 - bx) / 0.24, 2) - Math.pow((z0 + 0.45) / 0.35, 2)) * 0.17 +
+        Math.exp(-Math.pow((x0 - bx * 0.6) / 0.22, 2) - Math.pow((z0 - 0.05) / 0.3, 2)) * 0.15 +
+        Math.exp(-Math.pow((x0 - bx * 0.3 - 0.08 * curl) / 0.2, 2) - Math.pow((z0 - 0.5 + curl * 0.1) / 0.22, 2)) * (0.1 + curl * 0.05);
+      if (over === 0) y += body;
+      // しわ
+      y += Math.sin(x0 * 22 + z0 * 6) * 0.006 + fbm3(x0 * 5, 0, z0 * 5, 2, 3) * 0.02;
+      p.setXYZ(i, x, y, z0 + 0.2);
+    }
+    p.needsUpdate = true;
+    duvet.computeVertexNormals();
+  }
   const sheet = canvasTex('week_sheet', 256, 256, (g) => {
     g.fillStyle = '#e8eef8';
     g.fillRect(0, 0, 256, 256);
@@ -330,8 +363,14 @@ export const BedShot: React.FC<{d: number}> = ({d}) => {
     <AbsoluteFill>
       <Stage bg="#5a6a8a" shadows>
         <CameraRig keys={keys} />
-        <hemisphereLight args={['#c8d8f0', '#4a4030', 0.5]} />
-        <ambientLight intensity={0.25} />
+        <hemisphereLight args={['#dce6f8', '#5a4a38', 0.85]} />
+        <ambientLight intensity={0.3} />
+        <directionalLight position={[-4, 3.2, 0.3]} intensity={1.6} color="#ffe8c0" castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-3} shadow-camera-right={3} shadow-camera-top={3} shadow-camera-bottom={-3} shadow-bias={-0.0004} />
+        {/* 窓（カーテンのすきまの朝の光） */}
+        <mesh position={[-2.78, 1.55, 0]} rotation={[0, Math.PI / 2, 0]}>
+          <planeGeometry args={[0.5, 1.8]} />
+          <meshBasicMaterial color="#fff4dc" toneMapped={false} />
+        </mesh>
         {/* カーテンのすきまから朝の光 */}
         <spotLight position={[-2.5, 2.4, -0.5]} angle={0.35} penumbra={0.5} intensity={120} distance={8} color="#fff0d0" castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004} />
         <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
@@ -370,9 +409,8 @@ export const BedShot: React.FC<{d: number}> = ({d}) => {
           <sphereGeometry args={[1, 16, 10]} />
           <meshStandardMaterial color="#f8f8f4" roughness={0.9} />
         </mesh>
-        <mesh position={[0, 0.6, 0.15]} scale={[0.6, 0.2 + Math.sin(f * 0.08) * 0.01, 1.0]} castShadow receiveShadow>
-          <sphereGeometry args={[1, 24, 16]} />
-          <meshStandardMaterial map={sheet} roughness={0.95} />
+        <mesh geometry={duvet} castShadow receiveShadow>
+          <meshStandardMaterial color="#c8d2e6" roughness={0.95} side={THREE.DoubleSide} />
         </mesh>
         {/* 布団から出た頭（髪だけ）と、目覚ましへのびる手 */}
         <mesh position={[0.05, 0.62, -0.7]} scale={[0.11, 0.1, 0.12]}>
