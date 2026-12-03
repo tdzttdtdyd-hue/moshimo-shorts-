@@ -184,34 +184,82 @@ const Stars: React.FC<{k: number}> = ({k}) => {
       canvasTex('kb_milky', 1024, 256, (g) => {
         g.clearRect(0, 0, 1024, 256);
         const r = mulberry32(3);
-        for (let i = 0; i < 900; i++) {
-          const x = r() * 1024, y = 128 + (r() + r() + r() - 1.5) * 70;
+        // 帯の中心のぼんやりした光（中心ほど暖色）
+        const core = g.createLinearGradient(0, 40, 0, 216);
+        core.addColorStop(0, 'rgba(120,110,200,0)');
+        core.addColorStop(0.5, 'rgba(255,214,180,0.18)');
+        core.addColorStop(1, 'rgba(120,110,200,0)');
+        g.fillStyle = core;
+        g.fillRect(0, 40, 1024, 176);
+        for (let i = 0; i < 1400; i++) {
+          const x0 = r() * 1024, y = 128 + (r() + r() + r() - 1.5) * 50;
           const rad = 8 + r() * 40;
-          const gr = g.createRadialGradient(x, y, 0, x, y, rad);
-          const c = r() < 0.3 ? '255,220,190' : '200,210,255';
-          gr.addColorStop(0, `rgba(${c},0.12)`);
-          gr.addColorStop(1, `rgba(${c},0)`);
-          g.fillStyle = gr;
-          g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+          const q = r();
+          const c = q < 0.3 ? '255,216,180' : q < 0.55 ? '220,170,255' : q < 0.7 ? '255,170,200' : '180,205,255';
+          // 左右の端でつながるように、はみ出した分を反対側にも描く（継ぎ目を消す）
+          for (const x of [x0 - 1024, x0, x0 + 1024]) {
+            const gr = g.createRadialGradient(x, y, 0, x, y, rad);
+            gr.addColorStop(0, `rgba(${c},0.24)`);
+            gr.addColorStop(1, `rgba(${c},0)`);
+            g.fillStyle = gr;
+            g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+          }
         }
         // 暗い筋（ちり）
-        for (let i = 0; i < 200; i++) {
-          const x = r() * 1024, y = 128 + (r() - 0.5) * 30;
-          g.fillStyle = 'rgba(0,0,10,0.06)';
-          g.fillRect(x, y, 30 + r() * 60, 4 + r() * 6);
+        g.filter = 'blur(4px)';
+        for (let i = 0; i < 160; i++) {
+          const x = r() * 1024, y = 128 + (r() - 0.5) * 34;
+          g.fillStyle = 'rgba(0,0,10,0.12)';
+          g.beginPath();
+          g.ellipse(x, y, 20 + r() * 50, 3 + r() * 5, (r() - 0.5) * 0.3, 0, Math.PI * 2);
+          g.fill();
         }
+        g.filter = 'none';
+      }),
+    [],
+  );
+  const bright = useMemo(() => {
+    const r = mulberry32(21);
+    const n = 260;
+    const pos = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) {
+      const th = r() * Math.PI * 2, ph = Math.acos(1 - r() * 0.9), R = 395;
+      pos.set([R * Math.sin(ph) * Math.cos(th), R * Math.cos(ph), R * Math.sin(ph) * Math.sin(th)], i * 3);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    return g;
+  }, []);
+  // 見上げた視線の先を斜めに横切るように、帯の向きを決める
+  const bandQ = useMemo(() => {
+    const v = new THREE.Vector3(0.07, 0.45, -0.89).normalize();
+    const n = new THREE.Vector3().crossVectors(v, new THREE.Vector3(1, 0.5, 0).normalize()).normalize();
+    return new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), n);
+  }, []);
+  const dot = useMemo(
+    () =>
+      canvasTex('kb_dot', 64, 64, (g) => {
+        const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+        gr.addColorStop(0, 'rgba(255,255,255,1)');
+        gr.addColorStop(0.25, 'rgba(255,255,255,0.8)');
+        gr.addColorStop(1, 'rgba(255,255,255,0)');
+        g.fillStyle = gr;
+        g.fillRect(0, 0, 64, 64);
       }),
     [],
   );
   if (k <= 0) return null;
   return (
     <group>
-    <mesh rotation={[0.9, 0.3, 0.5]}>
+    <mesh quaternion={bandQ}>
       <sphereGeometry args={[390, 64, 32, 0, Math.PI * 2, Math.PI / 2 - 0.35, 0.7]} />
       <meshBasicMaterial map={band} transparent opacity={k} side={THREE.BackSide} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
     </mesh>
     <points geometry={geo}>
-      <pointsMaterial size={3.2} vertexColors sizeAttenuation transparent opacity={k} depthWrite={false} toneMapped={false} />
+      <pointsMaterial map={dot} size={4.2} vertexColors sizeAttenuation transparent opacity={k} depthWrite={false} toneMapped={false} />
+    </points>
+    <points geometry={bright}>
+      <pointsMaterial map={dot} size={9} color="#fff6e8" sizeAttenuation transparent opacity={k} depthWrite={false} toneMapped={false} />
     </points>
     </group>
   );
@@ -235,7 +283,7 @@ export const NightTownShot: React.FC<{d: number; offAt?: number; mode: 'street' 
         : [
             {f: 0, pos: [-2, 1.6, 18], look: [2, 3.5, -10], fov: 56},
             {f: Math.round(d * 0.35), pos: [-2, 1.6, 18], look: [2, 6, -10], fov: 58, ease: LIN},
-            {f: d, pos: [-2, 1.5, 18], look: [4, 80, -60], fov: 70, ease: LIN},
+            {f: d, pos: [-2, 1.5, 18], look: [4, 34, -60], fov: 72, ease: LIN},
           ];
   const shops = [
     {p: [6, 0, -6] as [number, number, number], ry: -0.3, b: 0},
