@@ -35,6 +35,7 @@ import {KtVideo} from './kt/KtVideo';
 import {OsVideo} from './os/OsVideo';
 import {AiVideo} from './ai/AiVideo';
 import {FkVideo} from './fk/FkVideo';
+import {TaxVideo, TOTAL as TAX_TOTAL} from './tax/TaxVideo';
 import {ShinVideo, TOTAL as SHIN_TOTAL} from './shin/ShinVideo';
 import {BiwaVideo, TOTAL as BIWA_TOTAL} from './biwa/BiwaVideo';
 import {SnowVideo} from './snow/SnowVideo';
@@ -142,6 +143,7 @@ export const Root: React.FC = () => (
     <Composition id="SnowShort" component={SnowVideo} durationInFrames={SNOW_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{withSfx: true, withBgm: true}} />
     <Composition id="BiwaShort" component={BiwaVideo} durationInFrames={BIWA_TOTAL} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{withSfx: true, withBgm: true}} />
     <Composition id="ShinkansenStopShort" component={ShinVideo} durationInFrames={SHIN_TOTAL} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{withSfx: true, withBgm: true}} />
+    <Composition id="TaxZeroShort" component={TaxVideo} durationInFrames={TAX_TOTAL} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{withSfx: true, withBgm: true}} />
     <Composition id="FukuokaShort" component={FkVideo} durationInFrames={FK_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{withSfx: true, withBgm: true}} />
     <Composition id="DaniShort" component={DaniVideo} durationInFrames={DANI_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{withSfx: true, withBgm: true}} />
     <Composition id="HaeShort" component={HaeVideo} durationInFrames={HAE_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{withSfx: true, withBgm: true}} />
