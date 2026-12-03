@@ -88,11 +88,18 @@ const Groceries: React.FC = () => (
 export const RegiShot: React.FC<{d: number; dropAt: number}> = ({d, dropAt}) => {
   const f = useCurrentFrame();
   const k = sm((f - dropAt) / 20);
-  const keys: CamKey[] = [
-    {f: 0, pos: [-0.55, 1.5, 1.3], look: [0.1, 1.2, -0.2], fov: 42},
-    {f: dropAt + 30, pos: [-0.35, 1.42, 0.95], look: [0.1, 1.28, -0.2], fov: 36, ease: LIN},
-    {f: d, pos: [-1.4, 1.9, 2.8], look: [0.2, 1.1, -0.1], fov: 50, ease: LIN},
-  ];
+  // 冒頭（値下げ前）は、店の奥から レジへ ゆっくり寄っていく
+  const keys: CamKey[] =
+    dropAt > d
+      ? [
+          {f: 0, pos: [-1.3, 1.85, 2.4], look: [0.15, 1.15, -0.2], fov: 48},
+          {f: d, pos: [-0.55, 1.5, 1.3], look: [0.1, 1.2, -0.2], fov: 42, ease: LIN},
+        ]
+      : [
+          {f: 0, pos: [-0.55, 1.5, 1.3], look: [0.1, 1.2, -0.2], fov: 42},
+          {f: dropAt + 30, pos: [-0.35, 1.42, 0.95], look: [0.1, 1.28, -0.2], fov: 36, ease: LIN},
+          {f: d, pos: [-1.4, 1.9, 2.8], look: [0.2, 1.1, -0.1], fov: 50, ease: LIN},
+        ];
   const joy = sm((f - dropAt - 10) / 12);
   const floor = canvasTex('tax_floor', 256, 256, (g) => {
     g.fillStyle = '#e8e6e0';
