@@ -139,10 +139,10 @@ export const ClockShot: React.FC<{d: number; switchAt: number}> = ({d, switchAt}
 export const NightShot: React.FC<{d: number}> = ({d}) => {
   const f = useCurrentFrame();
   const keys: CamKey[] = [
-    {f: 0, pos: [1.8, 1.9, 3.0], look: [-1.2, 0.9, -0.4], fov: 58},
-    {f: d, pos: [1.5, 2.0, 2.7], look: [-1.3, 0.9, -0.5], fov: 58, ease: LIN},
+    {f: 0, pos: [2.2, 2.3, 3.4], look: [-1.0, 0.9, -0.3], fov: 58},
+    {f: d, pos: [1.2, 1.8, 2.9], look: [-1.5, 1.0, -0.4], fov: 56, ease: LIN},
   ];
-  const turn = Math.sin(f * 0.05) * 0.3;
+  const turn = Math.sin(f * 0.09) * 0.6;
   const moon = canvasTex('d30_moon', 128, 128, (g) => {
     const gr = g.createRadialGradient(64, 64, 10, 64, 64, 62);
     gr.addColorStop(0, '#fffbe8');
@@ -159,15 +159,15 @@ export const NightShot: React.FC<{d: number}> = ({d}) => {
         <spotLight position={[-2.6, 2.2, -0.6]} angle={0.4} penumbra={0.7} intensity={25} distance={7} color="#a8b8ff" castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004} />
         <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
           <planeGeometry args={[10, 10]} />
-          <meshStandardMaterial color="#5a4630" roughness={0.6} />
+          <meshStandardMaterial color="#8a6a48" roughness={0.6} />
         </mesh>
         <mesh position={[0, 1.5, -1.3]} receiveShadow>
           <planeGeometry args={[10, 3]} />
-          <meshStandardMaterial color="#3a3a4a" roughness={0.9} />
+          <meshStandardMaterial color="#7a7a98" roughness={0.9} />
         </mesh>
         <mesh position={[-2.8, 1.5, 0]} rotation={[0, Math.PI / 2, 0]}>
           <planeGeometry args={[10, 3]} />
-          <meshStandardMaterial color="#383848" roughness={0.9} />
+          <meshStandardMaterial color="#74748e" roughness={0.9} />
         </mesh>
         {/* 窓（夜空と月） */}
         <mesh position={[-2.78, 1.5, 0]} rotation={[0, Math.PI / 2, 0]}>
@@ -178,6 +178,12 @@ export const NightShot: React.FC<{d: number}> = ({d}) => {
           <planeGeometry args={[0.3, 0.3]} />
           <meshBasicMaterial map={moon} transparent toneMapped={false} />
         </mesh>
+        {[0, 1, 2].map((i) => (
+          <mesh key={`cl${i}`} position={[-2.765, 1.7 + i * 0.12, 0.7 - ((f * 0.006 + i * 0.4) % 1.4)]} rotation={[0, Math.PI / 2, 0]}>
+            <planeGeometry args={[0.5, 0.08]} />
+            <meshBasicMaterial color="#3a4a7a" transparent opacity={0.8} />
+          </mesh>
+        ))}
         {/* ベッドと、寝返りをうつふとん */}
         <mesh position={[0, 0.2, 0]} castShadow receiveShadow>
           <boxGeometry args={[1.2, 0.3, 2.1]} />
