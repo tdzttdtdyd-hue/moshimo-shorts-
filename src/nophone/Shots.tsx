@@ -348,14 +348,54 @@ export const DinnerShot: React.FC<{d: number; withPhones: boolean}> = ({d, withP
           </mesh>
         ))}
         <group position={[0, 0.76, 0]}>
+          {/* 土鍋（ふちのある器）と、ぐつぐつ煮えた具 */}
           <mesh castShadow>
-            <cylinderGeometry args={[0.2, 0.17, 0.12, 32]} />
-            <meshStandardMaterial color="#3a3430" metalness={0.5} roughness={0.4} />
+            <cylinderGeometry args={[0.2, 0.16, 0.12, 40, 1, true]} />
+            <meshStandardMaterial color="#3a3430" metalness={0.2} roughness={0.5} side={THREE.DoubleSide} />
           </mesh>
-          <mesh position={[0, 0.06, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-            <circleGeometry args={[0.19, 32]} />
-            <meshStandardMaterial color="#c88a4a" roughness={0.3} />
+          <mesh position={[0, 0.06, 0]} rotation={[Math.PI / 2, 0, 0]}>
+            <torusGeometry args={[0.2, 0.012, 10, 40]} />
+            <meshStandardMaterial color="#2a2420" roughness={0.5} />
           </mesh>
+          <mesh position={[0, -0.059, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+            <circleGeometry args={[0.16, 32]} />
+            <meshStandardMaterial color="#2a2420" />
+          </mesh>
+          {[-1, 1].map((sx) => (
+            <mesh key={sx} position={[sx * 0.215, 0.03, 0]} scale={[0.03, 0.015, 0.05]}>
+              <sphereGeometry args={[1, 12, 8]} />
+              <meshStandardMaterial color="#2a2420" />
+            </mesh>
+          ))}
+          <mesh position={[0, 0.035, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+            <circleGeometry args={[0.19, 40]} />
+            <meshPhysicalMaterial color="#c8945a" roughness={0.15} clearcoat={0.6} />
+          </mesh>
+          {useMemo(() => {
+            const r = mulberry32(77);
+            const items: React.ReactNode[] = [];
+            // 豆腐・白菜・しいたけ・にんじん・ねぎ
+            for (let i = 0; i < 6; i++) {
+              const a = i * 1.05 + 0.3, rr = 0.11;
+              items.push(<mesh key={`t${i}`} position={[Math.cos(a) * rr, 0.05, Math.sin(a) * rr]} rotation={[0, a, 0]} castShadow><boxGeometry args={[0.045, 0.035, 0.045]} /><meshStandardMaterial color="#f6f2e6" roughness={0.6} /></mesh>);
+            }
+            for (let i = 0; i < 5; i++) {
+              const a = i * 1.26 + 0.9, rr = 0.06 + r() * 0.03;
+              items.push(<mesh key={`h${i}`} position={[Math.cos(a) * rr, 0.045, Math.sin(a) * rr]} rotation={[-Math.PI / 2 + 0.2, 0, a]} scale={[1, 0.6, 1]}><circleGeometry args={[0.04, 10]} /><meshStandardMaterial color={i % 2 ? '#d8e8a0' : '#9ac868'} side={THREE.DoubleSide} roughness={0.5} /></mesh>);
+            }
+            for (let i = 0; i < 4; i++) {
+              const a = i * 1.57 + 0.6, rr = 0.155;
+              items.push(<group key={`s${i}`} position={[Math.cos(a) * rr * 0.9, 0.05, Math.sin(a) * rr * 0.9]}><mesh scale={[1, 0.45, 1]}><sphereGeometry args={[0.022, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2]} /><meshStandardMaterial color="#6a4228" roughness={0.6} /></mesh></group>);
+            }
+            for (let i = 0; i < 5; i++) {
+              const a = i * 1.25 + 0.1, rr = 0.03 + r() * 0.04;
+              items.push(<mesh key={`c${i}`} position={[Math.cos(a) * rr, 0.047, Math.sin(a) * rr]} rotation={[-Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.014, 0.014, 0.006, 12]} /><meshStandardMaterial color="#f08a3a" roughness={0.5} /></mesh>);
+            }
+            for (let i = 0; i < 8; i++) {
+              items.push(<mesh key={`n${i}`} position={[(r() - 0.5) * 0.22, 0.05, (r() - 0.5) * 0.22]} rotation={[Math.PI / 2, 0, r() * 3]}><torusGeometry args={[0.007, 0.0025, 6, 10]} /><meshStandardMaterial color="#5aa83a" /></mesh>);
+            }
+            return items;
+          }, [])}
           {Array.from({length: 8}).map((_, i) => {
             const t = ((f * 0.012 + i / 8) % 1);
             return (
