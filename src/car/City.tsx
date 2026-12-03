@@ -221,7 +221,7 @@ const Crosswalk: React.FC<{p: [number, number, number]; ry: number}> = ({p, ry})
   </group>
 );
 
-const Signal: React.FC<{p: [number, number, number]; ry: number; green: boolean}> = ({p, ry, green}) => (
+const Signal: React.FC<{p: [number, number, number]; ry: number; green: boolean; off?: boolean}> = ({p, ry, green, off}) => (
   <group position={p} rotation={[0, ry, 0]}>
     <mesh position={[0, 3, 0]} castShadow>
       <cylinderGeometry args={[0.1, 0.12, 6, 12]} />
@@ -239,7 +239,7 @@ const Signal: React.FC<{p: [number, number, number]; ry: number; green: boolean}
       {[-0.45, 0, 0.45].map((z, i) => (
         <mesh key={i} position={[0.19, 0, z]} rotation={[0, Math.PI / 2, 0]}>
           <circleGeometry args={[0.17, 20]} />
-          <meshStandardMaterial color={['#3ad0a0', '#f0c030', '#f04030'][i]} emissive={['#3ad0a0', '#f0c030', '#f04030'][i]} emissiveIntensity={(i === 0 && green) || (i === 2 && !green) ? 2.2 : 0.05} />
+          <meshStandardMaterial color={['#3ad0a0', '#f0c030', '#f04030'][i]} emissive={['#3ad0a0', '#f0c030', '#f04030'][i]} emissiveIntensity={off ? 0.02 : (i === 0 && green) || (i === 2 && !green) ? 2.2 : 0.05} />
         </mesh>
       ))}
     </group>
@@ -275,7 +275,7 @@ const Tree: React.FC<{p: [number, number, number]; s?: number; seed: number}> = 
 };
 
 // 交差点まわりの地面・道路・歩道・横断歩道・信号・木・街灯・ガードレール
-export const Streets: React.FC<{green?: boolean; noMarks?: boolean}> = ({green = true, noMarks = false}) => {
+export const Streets: React.FC<{green?: boolean; noMarks?: boolean; signalsOff?: boolean}> = ({green = true, noMarks = false, signalsOff = false}) => {
   const asp = asphalt();
   const tl = tiles();
   const trees: [number, number][] = [];
@@ -343,10 +343,10 @@ export const Streets: React.FC<{green?: boolean; noMarks?: boolean}> = ({green =
           <Crosswalk p={[-RW / 2 - 2.4, 0, 0]} ry={Math.PI / 2} />
         </>
       )}
-      <Signal p={[RW / 2 + 0.8, 0.18, RW / 2 + 0.8]} ry={0} green={green} />
-      <Signal p={[-RW / 2 - 0.8, 0.18, -RW / 2 - 0.8]} ry={Math.PI} green={green} />
-      <Signal p={[-RW / 2 - 0.8, 0.18, RW / 2 + 0.8]} ry={-Math.PI / 2} green={!green} />
-      <Signal p={[RW / 2 + 0.8, 0.18, -RW / 2 - 0.8]} ry={Math.PI / 2} green={!green} />
+      <Signal p={[RW / 2 + 0.8, 0.18, RW / 2 + 0.8]} ry={0} green={green} off={signalsOff} />
+      <Signal p={[-RW / 2 - 0.8, 0.18, -RW / 2 - 0.8]} ry={Math.PI} green={green} off={signalsOff} />
+      <Signal p={[-RW / 2 - 0.8, 0.18, RW / 2 + 0.8]} ry={-Math.PI / 2} green={!green} off={signalsOff} />
+      <Signal p={[RW / 2 + 0.8, 0.18, -RW / 2 - 0.8]} ry={Math.PI / 2} green={!green} off={signalsOff} />
       {trees.map(([x, z], i) => (
         <Tree key={i} p={[x, 0.18, z]} s={0.9 + (i % 3) * 0.1} seed={i + 3} />
       ))}
