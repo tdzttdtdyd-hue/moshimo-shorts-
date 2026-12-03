@@ -93,3 +93,7 @@ out/snow/seg/
 out/snow/raw.mp4
 out/snow/audio.wav
 out/snow/check/
+out/*/seg/
+out/*/raw.mp4
+out/*/audio.wav
+out/*/check/
