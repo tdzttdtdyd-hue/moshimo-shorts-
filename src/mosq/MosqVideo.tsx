@@ -1,6 +1,7 @@
 import React from 'react';
 import TLJ from './timeline.json';
 import {NarrShort, Shot, Sfx, TL, helpers, NumCard, Ask} from '../narr/NarrShort';
+import {PreloadEarth} from '../jiten/RealEarth';
 import {SummerRoomShot, MalariaShot, PondShot, LastOneShot} from './Shots';
 
 // 「もしも地球から蚊が消えたら？」（ナレーションつき・オチB：生き物のつながり → 本当にいなくていい？）
@@ -13,7 +14,7 @@ export const TOTAL = total;
 const CAPS: Record<string, string[]> = {
   op: ['もしも地球から\n*蚊*が消えたら？'],
   c1: ['夏の夜 ぷーんという音に\nもう起こされない', 'かゆいのとも\n*さよなら*'],
-  c2: ['それだけじゃない', '蚊が運ぶマラリアで\n世界では1年に*約60万人*が亡くなる', 'その多くが\n*救われる*かもしれない'],
+  c2: ['それだけじゃない', '蚊が運ぶマラリアで\n毎年*約60万人*が亡くなる', 'その多くが\n*救われる*かもしれない'],
   c3: ['でも 蚊の幼虫を\n食べていた*魚*', '蚊柱をつかまえていた\n*ツバメ*や*カエル*', '生き物たちの食べ物が\n^ひとつ減る^'],
   ed: ['もし最後の1匹が\n手にとまったら…', 'あなたは\n*たたく？*'],
 };
@@ -38,6 +39,8 @@ const SFX: Sfx[] = [
 ];
 
 export const MosqVideo: React.FC<{withSfx?: boolean; withBgm?: boolean}> = ({withSfx = true, withBgm = true}) => (
+  <>
+  <PreloadEarth />
   <NarrShort
     tl={tl}
     caps={CAPS}
@@ -54,4 +57,5 @@ export const MosqVideo: React.FC<{withSfx?: boolean; withBgm?: boolean}> = ({wit
     withSfx={withSfx}
     withBgm={withBgm}
   />
+  </>
 );

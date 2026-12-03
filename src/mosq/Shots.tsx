@@ -1,12 +1,13 @@
 import React, {useMemo} from 'react';
 import * as THREE from 'three';
-import {AbsoluteFill, useCurrentFrame} from 'remotion';
+import {AbsoluteFill, useCurrentFrame, delayRender, continueRender} from 'remotion';
 import {Stage} from '../three/Stage';
 import {CameraRig, CamKey} from '../lib/CameraRig';
 import {SkyDome, Forest, TreeSpec} from '../three/Landscape';
 import {Human, pose, walkPose, Outfit} from '../three/Human';
 import {mulberry32, fbm3} from '../lib/rand';
 import {canvasTex} from '../sake/kit';
+import {PreloadEarth, useTex, lonLatDir} from '../jiten/RealEarth';
 import {EnvMap} from '../three/EnvMap';
 
 const sm = (t: number) => {
@@ -203,59 +204,104 @@ export const SummerRoomShot: React.FC<{d: number; gone?: number}> = ({d, gone = 
 // ---------- 2. 世界地図の上：蚊が運ぶ病気（熱帯の地域が赤く） ----------
 export const MalariaShot: React.FC<{d: number}> = ({d}) => {
   const f = useCurrentFrame();
+  // アフリカを正面に、地球のまわりをゆっくり回りこむ
+  const camAt = (lon: number, lat: number, r: number): [number, number, number] => {
+    const v = lonLatDir(lon, lat).multiplyScalar(r);
+    return [v.x, v.y, v.z];
+  };
   const keys: CamKey[] = [
-    {f: 0, pos: [0.15, 1.05, 0.55], look: [0, 0.0, 0.0], fov: 44},
-    {f: d, pos: [-0.1, 1.0, 0.6], look: [0, 0.0, 0.0], fov: 44, ease: LIN},
+    {f: 0, pos: camAt(-5, 18, 3.6), look: [0, 0, 0], fov: 40},
+    {f: d, pos: camAt(28, 2, 2.75), look: [0, 0, 0], fov: 40, ease: LIN},
   ];
-  // 机の上のアフリカの立体模型（地形の起伏）と、赤い蚊の群れ
-  const geo = useMemo(() => {
-    const g = new THREE.PlaneGeometry(0.8, 0.9, 120, 120);
-    g.rotateX(-Math.PI / 2);
-    const p = g.attributes.position;
-    const cols = new Float32Array(p.count * 3);
-    const c = new THREE.Color();
-    for (let i = 0; i < p.count; i++) {
-      const x = p.getX(i), z = p.getZ(i);
-      // アフリカっぽい形：北が広く、南へすぼまる
-      const nz = (z + 0.45) / 0.9; // 0 北 → 1 南
-      const half = 0.36 * (nz < 0.45 ? 1 : 1 - (nz - 0.45) * 1.2) + (nz < 0.2 ? 0.02 : 0);
-      const off = nz < 0.5 ? -0.05 * (0.5 - nz) : 0.05 * (nz - 0.5);
-      const inside = Math.abs(x - off) < half + fbm3(x * 8, 0, z * 8, 3, 3) * 0.04;
-      const h = inside ? 0.01 + Math.max(0, fbm3(x * 6, 0, z * 6, 5, 4)) * 0.03 : -0.004;
-      p.setY(i, h);
-      if (!inside) c.set('#1e4a7a');
-      else {
-        // 北はサハラ（砂色）、中央は熱帯（濃い緑） → 赤く染まる
-        const trop = Math.exp(-Math.pow((nz - 0.55) / 0.22, 2));
-        c.set('#d8b878').lerp(new THREE.Color('#2e6a2a'), Math.min(1, trop * 1.4));
-        c.lerp(new THREE.Color('#c8282a'), trop * sm((f - 20) / 60) * 0.7);
+  // 衛星画像を読み終えるまで書き出しを待ち、読み終えたら描き直す
+  const [loaded, setLoaded] = React.useState(useTex('tex/earth/day.jpg').image ? 1 : 0);
+  const handle = React.useRef<number | null>(null);
+  React.useEffect(() => {
+    if (loaded) {
+      // 3D が描き終わってから書き出しを再開する
+      if (handle.current !== null) {
+        const h = handle.current;
+        handle.current = null;
+        requestAnimationFrame(() => requestAnimationFrame(() => continueRender(h)));
       }
-      cols.set([c.r, c.g, c.b], i * 3);
+      return;
     }
-    g.setAttribute('color', new THREE.BufferAttribute(cols, 3));
-    g.computeVertexNormals();
-    return g;
-  }, [f]);
+    handle.current = delayRender('mosq earth');
+    const id = setInterval(() => {
+      if (useTex('tex/earth/day.jpg').image) {
+        clearInterval(id);
+        setLoaded(1);
+      }
+    }, 30);
+    return () => clearInterval(id);
+  }, [loaded]);
+  const day = useTex('tex/earth/day.jpg');
+  // マラリアの多い地域（サハラより南のアフリカ・南アジアなど）を赤く示す正距円筒の重ね絵
+  const risk = useMemo(
+    () =>
+      canvasTex('mq_risk', 2048, 1024, (g) => {
+        g.clearRect(0, 0, 2048, 1024);
+        const P = (lon: number, lat: number) => [((lon + 180) / 360) * 2048, ((90 - lat) / 180) * 1024];
+        const spots: [number, number, number, number][] = [
+          [-12, 11, 60, 1], [0, 9, 70, 1], [12, 8, 80, 1], [22, 4, 90, 1], [30, -2, 80, 1], [18, -6, 80, 1], [28, -12, 70, 0.9],
+          [35, -16, 60, 0.8], [24, -16, 60, 0.7], [38, 0, 50, 0.7], [-5, 6, 50, 1], [8, 13, 50, 0.8], [46, -19, 30, 0.7],
+          [78, 21, 50, 0.4], [85, 24, 40, 0.35], [100, 15, 40, 0.35], [140, -5, 40, 0.35], [-62, -5, 60, 0.3],
+        ];
+        for (const [lon, lat, rad, k] of spots) {
+          const [x, y] = P(lon, lat);
+          const gr = g.createRadialGradient(x, y, 0, x, y, rad);
+          gr.addColorStop(0, `rgba(230,40,40,${0.55 * k})`);
+          gr.addColorStop(1, 'rgba(230,40,40,0)');
+          g.fillStyle = gr;
+          g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+        }
+      }),
+    [],
+  );
+  if (!loaded) return <AbsoluteFill style={{background: '#03050c'}} />;
+  const glow = sm((f - 15) / 50) * (0.68 + Math.sin(f * 0.12) * 0.1);
+  const africa = lonLatDir(20, 2);
   return (
     <AbsoluteFill>
-      <Stage bg="#101420" shadows>
-        <CameraRig keys={keys} near={0.01} />
-        <hemisphereLight args={['#c8d8ff', '#2a2018', 0.5]} />
-        <ambientLight intensity={0.2} />
-        <spotLight position={[0.3, 1.2, 0.5]} angle={0.6} penumbra={0.6} intensity={20} distance={3} color="#fff0d8" castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0002} />
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 0]} receiveShadow>
-          <planeGeometry args={[3, 3]} />
-          <meshStandardMaterial color="#3a2a1e" roughness={0.6} />
-        </mesh>
-        <mesh geometry={geo} receiveShadow castShadow>
-          <meshStandardMaterial vertexColors roughness={0.8} />
-        </mesh>
-        {/* 赤い蚊の群れ（中央の熱帯の上を飛ぶ） */}
-        {Array.from({length: 30}).map((_, i) => {
-          const r = mulberry32(i + 7);
-          const a = f * 0.04 * (0.5 + r()) + r() * 6;
-          return <Mosquito key={i} position={[Math.cos(a) * (0.05 + r() * 0.2), 0.06 + r() * 0.08, 0.05 + Math.sin(a) * (0.05 + r() * 0.12)]} rotation={[0, -a, 0]} scale={0.012} f={f + i * 3} />;
+      <PreloadEarth />
+      <Stage bg="#03050c">
+        <CameraRig keys={keys} near={0.01} far={200} />
+        <ambientLight intensity={0.08} />
+        <directionalLight position={[3, 1.5, 4]} intensity={2.6} color="#fff4e4" />
+        <directionalLight position={[-4, -1, -2]} intensity={0.25} color="#6a8aff" />
+        {/* 星 */}
+        {Array.from({length: 300}).map((_, i) => {
+          const r = mulberry32(i + 40);
+          const v = new THREE.Vector3(r() - 0.5, r() - 0.5, r() - 0.5).normalize().multiplyScalar(60);
+          return (
+            <mesh key={`st${i}`} position={[v.x, v.y, v.z]} scale={0.05 + r() * 0.08}>
+              <sphereGeometry args={[1, 4, 3]} />
+              <meshBasicMaterial color="#dde4ff" toneMapped={false} />
+            </mesh>
+          );
         })}
+        <mesh>
+          <sphereGeometry args={[1, 128, 96]} />
+          <meshStandardMaterial key={loaded} map={day} roughness={0.85} metalness={0} />
+        </mesh>
+        <mesh scale={1.004}>
+          <sphereGeometry args={[1, 128, 96]} />
+          <meshBasicMaterial map={risk} transparent opacity={glow} depthWrite={false} toneMapped={false} />
+        </mesh>
+        {/* 大気のふち */}
+        <mesh scale={1.035}>
+          <sphereGeometry args={[1, 64, 48]} />
+          <meshBasicMaterial color="#5a9aff" transparent opacity={0.12} side={THREE.BackSide} depthWrite={false} />
+        </mesh>
+        {/* アフリカの上を飛びまわる蚊の群れ */}
+        {Array.from({length: 26}).map((_, i) => {
+          const r = mulberry32(i + 7);
+          const lon = 20 + Math.cos(f * 0.03 * (0.6 + r()) + r() * 6) * (10 + r() * 18);
+          const lat = 2 + Math.sin(f * 0.025 * (0.6 + r()) + r() * 6) * (8 + r() * 14);
+          const p = lonLatDir(lon, lat).multiplyScalar(1.05 + r() * 0.08);
+          return <Mosquito key={i} position={[p.x, p.y, p.z]} rotation={[0, f * 0.05 + i, 0]} scale={0.03 * sm((f - 10 - i) / 20)} f={f + i * 3} />;
+        })}
+        <pointLight position={[africa.x * 1.6, africa.y * 1.6, africa.z * 1.6]} intensity={0.6 * glow} distance={2} color="#ff4a3a" />
       </Stage>
     </AbsoluteFill>
   );
@@ -281,7 +327,7 @@ export const PondShot: React.FC<{d: number; empty: number}> = ({d, empty}) => {
     return Array.from({length: 30}).map(() => {
       const a = r() * Math.PI * 2, rr = 5 + r() * 6;
       return {x: Math.cos(a) * rr, z: Math.sin(a) * rr - 3, s: 1.2 + r() * 0.8, type: r() < 0.3 ? 'pine' : 'round'};
-    }) as TreeSpec[];
+    }).filter((t) => t.z < 0.5) as TreeSpec[]; // カメラの通り道（手前）には木を置かない
   }, []);
   const swarm = 1 - empty;
   return (
@@ -383,14 +429,78 @@ export const PondShot: React.FC<{d: number; empty: number}> = ({d, empty}) => {
   );
 };
 
+
+// 開いた手（手のひら・指・親指・手首）
+const SKIN = '#e9b99a';
+const OpenHand: React.FC<{position: [number, number, number]; rotation: [number, number, number]}> = ({position, rotation}) => (
+  <group position={position} rotation={rotation}>
+    <mesh scale={[0.05, 0.013, 0.056]} castShadow receiveShadow>
+      <sphereGeometry args={[1, 24, 14]} />
+      <meshStandardMaterial color={SKIN} roughness={0.65} />
+    </mesh>
+    {/* 指：付け根・中・先の3節で、少し曲げる */}
+    {[-0.032, -0.011, 0.01, 0.03].map((x, i) => {
+      const len = [0.024, 0.027, 0.026, 0.02][i];
+      return (
+        <group key={i} position={[x, 0.003, -0.052 - (i === 1 || i === 2 ? 0.006 : 0)]} rotation={[0.12, (x) * 1.5, 0]}>
+          <mesh position={[0, 0, -len / 2]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+            <capsuleGeometry args={[0.0095, len, 4, 10]} />
+            <meshStandardMaterial color={SKIN} roughness={0.65} />
+          </mesh>
+          <group position={[0, 0, -len]} rotation={[0.25, 0, 0]}>
+            <mesh position={[0, 0, -len * 0.4]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+              <capsuleGeometry args={[0.0088, len * 0.8, 4, 10]} />
+              <meshStandardMaterial color={SKIN} roughness={0.65} />
+            </mesh>
+            {/* 爪 */}
+            <mesh position={[0, -0.006, -len * 0.95]} rotation={[-0.2, 0, 0]} scale={[0.0065, 0.0015, 0.008]}>
+              <sphereGeometry args={[1, 10, 6]} />
+              <meshStandardMaterial color="#f4d4c4" roughness={0.3} />
+            </mesh>
+          </group>
+        </group>
+      );
+    })}
+    {/* 親指 */}
+    <group position={[0.045, 0.0, -0.005]} rotation={[0, -0.9, 0.2]}>
+      <mesh position={[0, 0, -0.018]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+        <capsuleGeometry args={[0.011, 0.028, 4, 10]} />
+        <meshStandardMaterial color={SKIN} roughness={0.65} />
+      </mesh>
+      <mesh position={[0, 0.002, -0.045]} rotation={[Math.PI / 2 + 0.2, 0, 0]} castShadow>
+        <capsuleGeometry args={[0.0098, 0.02, 4, 10]} />
+        <meshStandardMaterial color={SKIN} roughness={0.65} />
+      </mesh>
+    </group>
+    {/* 手のひらのしわ */}
+    {[[-0.005, 0.0, 0.35], [0.0, 0.015, -0.25]].map(([x, z, ry], i) => (
+      <mesh key={i} position={[x, 0.0128, z]} rotation={[0, ry, 0]} scale={[0.03, 0.0006, 0.0009]}>
+        <sphereGeometry args={[1, 10, 4]} />
+        <meshStandardMaterial color="#dba88a" />
+      </mesh>
+    ))}
+    {/* 手首と袖 */}
+    <mesh position={[0, -0.008, 0.075]} rotation={[Math.PI / 2, 0, 0]}>
+      <cylinderGeometry args={[0.034, 0.03, 0.08, 16]} />
+      <meshStandardMaterial color={SKIN} roughness={0.65} />
+    </mesh>
+    <mesh position={[0, -0.008, 0.13]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+      <cylinderGeometry args={[0.042, 0.042, 0.06, 18]} />
+      <meshStandardMaterial color="#e8e8ec" roughness={0.9} />
+    </mesh>
+  </group>
+);
+
 // ---------- 4. オチ：最後の 1 匹の蚊。手のひらにとまり…（たたく？たたかない？） ----------
 export const LastOneShot: React.FC<{d: number}> = ({d}) => {
   const f = useCurrentFrame();
   const keys: CamKey[] = [
     {f: 0, pos: [0.05, 1.24, 0.22], look: [0.0, 0.98, 0.01], fov: 36},
-    {f: d, pos: [0.08, 1.27, 0.28], look: [0.0, 0.98, 0.02], fov: 38, ease: LIN},
+    {f: Math.round(d * 0.45), pos: [0.1, 1.25, 0.25], look: [0.0, 0.99, 0.01], fov: 38, ease: LIN},
+    {f: d, pos: [0.2, 1.24, 0.24], look: [-0.01, 1.01, 0.0], fov: 42, ease: LIN},
   ];
   const land = sm((f - 10) / 45);
+  const raise = sm((f - d * 0.45) / (d * 0.4));
   const mp: [number, number, number] = [0.14 * (1 - land) - 0.005, 1.018 + 0.12 * (1 - land), 0.02 + 0.06 * (1 - land)];
   return (
     <AbsoluteFill>
@@ -404,27 +514,12 @@ export const LastOneShot: React.FC<{d: number}> = ({d}) => {
           <meshStandardMaterial color="#2a3458" roughness={0.9} />
         </mesh>
         {/* 開いた手のひら */}
-        <group position={[0, 1.0, 0.05]} rotation={[-0.2, 0, 0]}>
-          <mesh scale={[0.05, 0.012, 0.055]} castShadow receiveShadow>
-            <sphereGeometry args={[1, 20, 12]} />
-            <meshStandardMaterial color="#e9b99a" roughness={0.7} />
-          </mesh>
-          {[-0.032, -0.012, 0.01, 0.03].map((x, i) => (
-            <mesh key={i} position={[x, 0.004, -0.07 - (i === 0 || i === 3 ? 0 : 0.008)]} rotation={[Math.PI / 2, 0, 0]} castShadow>
-              <capsuleGeometry args={[0.009, 0.045 - (i === 3 ? 0.012 : 0), 4, 8]} />
-              <meshStandardMaterial color="#e9b99a" roughness={0.7} />
-            </mesh>
-          ))}
-          <mesh position={[0.055, 0.002, -0.01]} rotation={[Math.PI / 2, 0, -0.7]} castShadow>
-            <capsuleGeometry args={[0.01, 0.035, 4, 8]} />
-            <meshStandardMaterial color="#e9b99a" roughness={0.7} />
-          </mesh>
-          <mesh position={[0, -0.01, 0.07]} rotation={[Math.PI / 2, 0, 0]}>
-            <cylinderGeometry args={[0.035, 0.03, 0.08, 14]} />
-            <meshStandardMaterial color="#e9b99a" roughness={0.7} />
-          </mesh>
+        <OpenHand position={[0, 1.0, 0.05]} rotation={[-0.2, 0, 0]} />
+        {/* もう片方の手が、そっと上から近づく（たたく？） */}
+        <group position={[-0.03 + 0.05 * (1 - raise), 1.128 + 0.04 * (1 - raise) + Math.sin(f * 0.21) * 0.002, -0.06 - 0.04 * (1 - raise)]} rotation={[Math.PI + 0.35, 0.4, 0.1]}>
+          <OpenHand position={[0, 0, 0]} rotation={[0, 0, 0]} />
         </group>
-        <Mosquito position={mp} rotation={[0, 0.6, 0]} scale={0.045} f={f} flap={land < 0.95} />
+        <Mosquito position={[mp[0], mp[1] + (land > 0.95 ? Math.sin(f * 0.35) * 0.0012 : 0), mp[2]]} rotation={[0, 0.6 + (land > 0.95 ? Math.sin(f * 0.05) * 0.15 : 0), 0]} scale={0.045} f={f} flap={land < 0.95 || Math.sin(f * 0.13) > 0.9} />
       </Stage>
     </AbsoluteFill>
   );
