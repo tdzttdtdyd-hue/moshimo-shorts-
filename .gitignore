@@ -97,3 +97,15 @@ out/*/seg/
 out/*/raw.mp4
 out/*/audio.wav
 out/*/check/
+out/biwa/seg/
+out/biwa/raw.mp4
+out/biwa/audio.wav
+out/biwa/check/
+out/day30/seg/
+out/day30/raw.mp4
+out/day30/audio.wav
+out/day30/check/
+out/fujin/seg/
+out/fujin/raw.mp4
+out/fujin/audio.wav
+out/fujin/check/
