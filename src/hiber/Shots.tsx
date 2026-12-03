@@ -23,8 +23,9 @@ const SANS = "'Noto Sans JP', sans-serif";
 export const BearShot: React.FC<{d: number}> = ({d}) => {
   const f = useCurrentFrame();
   const keys: CamKey[] = [
-    {f: 0, pos: [3.6, 1.9, 4.6], look: [0, 0.15, -0.4], fov: 46},
-    {f: d, pos: [2.8, 1.6, 3.8], look: [0.2, 0.15, -0.3], fov: 44, ease: LIN},
+    {f: 0, pos: [4.2, 2.1, 4.4], look: [0, 0.2, -0.4], fov: 46},
+    {f: Math.round(d * 0.5), pos: [2.6, 1.5, 4.2], look: [0.2, 0.3, -0.3], fov: 44, ease: LIN},
+    {f: d, pos: [1.2, 1.05, 3.1], look: [0.5, 0.35, -0.2], fov: 42, ease: LIN},
   ];
   const breath = 1 + Math.sin(f * 0.06) * 0.03;
   const fur = '#5a4232';
@@ -155,14 +156,14 @@ const SleepingBear: React.FC<{breath: number; f: number}> = ({breath, f}) => {
         </group>
       ))}
       {/* 頭（前あしにのせて眠る） */}
-      <group position={[0.82, 0.36, 0.42]} rotation={[0.1, -0.7, -0.12]}>
+      <group position={[0.82, 0.36, 0.42]} rotation={[0.1, 0.05, -0.12]}>
         <mesh geometry={geos[5]} scale={[0.3, 0.27, 0.29]} castShadow>{M(fur)}</mesh>
         {/* 鼻づら */}
         <mesh position={[0.25, -0.06, 0]} rotation={[0, 0, -Math.PI / 2]} scale={[0.13, 0.17, 0.12]} castShadow>
           <sphereGeometry args={[1, 24, 16]} />
           {M(muzzle)}
         </mesh>
-        <mesh position={[0.41, -0.04, 0]} scale={[0.045, 0.035, 0.055]}>
+        <mesh position={[0.405, -0.01, 0]} scale={[0.035, 0.04, 0.065]}>
           <sphereGeometry args={[1, 16, 12]} />
           <meshStandardMaterial color="#16100c" roughness={0.25} />
         </mesh>
