@@ -121,3 +121,7 @@ out/konbini/seg/
 out/konbini/raw.mp4
 out/konbini/audio.wav
 out/konbini/check/
+out/mosq/seg/
+out/mosq/raw.mp4
+out/mosq/audio.wav
+out/mosq/check/
