@@ -125,3 +125,7 @@ out/mosq/seg/
 out/mosq/raw.mp4
 out/mosq/audio.wav
 out/mosq/check/
+out/nophone/seg/
+out/nophone/raw.mp4
+out/nophone/audio.wav
+out/nophone/check/
