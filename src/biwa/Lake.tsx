@@ -79,10 +79,23 @@ const Water: React.FC<{level: number; f: number}> = ({level, f}) => {
   if (level <= 0.01) return null;
   const y = -10 + level * 10.0;
   return (
+    <group>
+    {Array.from({length: 160}).map((_, i) => {
+      const r = mulberry32(i + 11);
+      const x = (r() - 0.5) * 260, z = (r() - 0.5) * 760;
+      const tw = Math.max(0, Math.sin(f * 0.15 + i * 1.7));
+      return (
+        <mesh key={i} position={[x + Math.sin(f * 0.02 + i) * 3, y + 0.05, z]} rotation={[-Math.PI / 2, 0, 0]} scale={[2.5 * tw, 0.25 * tw, 1]}>
+          <planeGeometry args={[1, 1]} />
+          <meshBasicMaterial color="#e8f4ff" transparent opacity={0.6 * tw} depthWrite={false} toneMapped={false} />
+        </mesh>
+      );
+    })}
     <mesh position={[0, y, 0]} rotation={[-Math.PI / 2, 0, 0]}>
       <planeGeometry args={[700, 1000, 1, 1]} />
       <meshPhysicalMaterial color="#2a6a8a" roughness={0.08 + Math.sin(f * 0.05) * 0.01} metalness={0.2} clearcoat={0.8} transparent opacity={0.88} />
     </mesh>
+    </group>
   );
 };
 
@@ -184,8 +197,8 @@ export const LakeShot: React.FC<{d: number; drainFrom?: number; drainTo?: number
         ]
       : cam === 'shore'
         ? [
-            {f: 0, pos: [150, 6, 120], look: [20, -4, -100], fov: 46},
-            {f: d, pos: [138, 7, 106], look: [10, -5, -100], fov: 46, ease: LIN},
+            {f: 0, pos: [160, 6, 140], look: [30, -4, -100], fov: 46},
+            {f: d, pos: [110, 14, 90], look: [-10, -5, -120], fov: 50, ease: LIN},
           ]
         : [
             {f: 0, pos: [14, 2.0, -20], look: [0, -8, -55], fov: 50},
@@ -243,8 +256,8 @@ export const TapShot: React.FC<{d: number; stopAt: number}> = ({d, stopAt}) => {
   const f = useCurrentFrame();
   const flow = 1 - sm((f - stopAt) / 20);
   const keys: CamKey[] = [
-    {f: 0, pos: [-0.3, 1.35, 0.9], look: [0.05, 1.05, -0.3], fov: 46},
-    {f: d, pos: [-0.25, 1.3, 0.75], look: [0.05, 1.05, -0.3], fov: 44, ease: LIN},
+    {f: 0, pos: [-0.55, 1.45, 1.05], look: [0.05, 1.05, -0.3], fov: 46},
+    {f: d, pos: [0.1, 1.28, 0.7], look: [0.0, 1.02, -0.3], fov: 42, ease: LIN},
   ];
   const tiles = canvasTex('biwa_tiles', 256, 256, (g) => {
     g.fillStyle = '#e8ecef';
