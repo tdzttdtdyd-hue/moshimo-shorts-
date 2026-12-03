@@ -25,7 +25,7 @@ export const sampleCam = (keys: CamKey[], frame: number) => {
 };
 
 // フレームから一意にカメラを決める（useFrame の delta は使わない）
-export const CameraRig: React.FC<{keys: CamKey[]; shakes?: Shake[]; roll?: (f: number) => number; dollyZoom?: boolean}> = ({keys, shakes = [], roll}) => {
+export const CameraRig: React.FC<{keys: CamKey[]; shakes?: Shake[]; roll?: (f: number) => number; dollyZoom?: boolean; far?: number; near?: number}> = ({keys, shakes = [], roll, far = 500, near = 0.1}) => {
   const frame = useCurrentFrame();
   const {camera} = useThree();
   const so = useContext(StageSize);
@@ -45,8 +45,8 @@ export const CameraRig: React.FC<{keys: CamKey[]; shakes?: Shake[]; roll?: (f: n
   cam.lookAt(look[0] + sx * 0.5, look[1] + sy * 0.5, look[2]);
   if (roll) cam.rotateZ(roll(frame));
   cam.fov = fov * (so?.fovScale ?? 1);
-  cam.near = 0.1;
-  cam.far = 500;
+  cam.near = near;
+  cam.far = far;
   cam.updateProjectionMatrix();
   return null;
 };

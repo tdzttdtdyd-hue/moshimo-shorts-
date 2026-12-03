@@ -150,7 +150,7 @@ export const FujiShot: React.FC<{d: number; eruptAt: number; cam?: 'wide' | 'clo
   return (
     <AbsoluteFill>
       <Stage bg="#c8b8a8" shadows fog={['#c8c0b8', 300, 1100]}>
-        <CameraRig keys={keys} />
+        <CameraRig keys={keys} far={8000} />
         <EnvMap intensity={0.3} />
         <SkyDome top="#3a5a8a" horizon="#f0c8a0" sunDir={[0.9, 0.08, 0.3]} sunColor="#ffd8a0" sunPower={8} radius={1400} />
         <hemisphereLight args={['#c8d8f0', '#4a4030', 0.7]} />
