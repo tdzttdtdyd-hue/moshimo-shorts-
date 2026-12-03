@@ -14,8 +14,8 @@ const sm = (t: number) => {
   return x * x * (3 - 2 * x);
 };
 const DECK = 9; // 高架の上面の高さ
-const RAIL = DECK + 0.9; // 車両の床下（レール面＋α）
-const TRACK_Z = -2.4; // 列車が走る線路（手前側）
+export const RAIL = DECK + 0.9; // 車両の床下（レール面＋α）
+export const TRACK_Z = -2.4; // 列車が走る線路（手前側）
 const CAR = 25; // 1両の長さ
 const NOSE = 11; // 先頭の鼻の長さ
 const HALF_W = 1.69, HALF_H = 1.8;
@@ -156,7 +156,7 @@ const Pantograph: React.FC<{x: number}> = ({x}) => {
 };
 
 // 列車：先頭車（鼻つき）＋中間車 3 両。x は先頭の鼻先の位置
-const Train: React.FC<{x: number; spark: number; f: number}> = ({x, spark, f}) => {
+export const Train: React.FC<{x: number; spark: number; f: number; cars?: number}> = ({x, spark, f, cars = 4}) => {
   const {noseGeo, bodyGeo, noseMat, bodyMat} = useMemo(() => {
     const rings: Ring[] = [];
     const yb = RAIL; // 車体の床面
@@ -185,7 +185,6 @@ const Train: React.FC<{x: number; spark: number; f: number}> = ({x, spark, f}) =
     };
   }, []);
   // 鼻先 = x。先頭車の車体は鼻の後ろ
-  const cars = 4;
   return (
     <group position={[x - NOSE, 0, TRACK_Z]}>
       <mesh geometry={noseGeo} material={noseMat} />
