@@ -35,6 +35,7 @@ import {KtVideo} from './kt/KtVideo';
 import {OsVideo} from './os/OsVideo';
 import {AiVideo} from './ai/AiVideo';
 import {FkVideo} from './fk/FkVideo';
+import {MosqVideo, TOTAL as MOSQ_TOTAL} from './mosq/MosqVideo';
 import {FujinVideo, TOTAL as FUJIN_TOTAL} from './fujin/FujinVideo';
 import {KonbiniVideo, TOTAL as KONBINI_TOTAL} from './konbini/KonbiniVideo';
 import {WeekVideo, TOTAL as WEEK_TOTAL} from './week/WeekVideo';
@@ -150,6 +151,7 @@ export const Root: React.FC = () => (
     <Composition id="FourDayShort" component={WeekVideo} durationInFrames={WEEK_TOTAL} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{withSfx: true, withBgm: true}} />
     <Composition id="KonbiniNightShort" component={KonbiniVideo} durationInFrames={KONBINI_TOTAL} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{withSfx: true, withBgm: true}} />
     <Composition id="FujiNarrShort" component={FujinVideo} durationInFrames={FUJIN_TOTAL} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{withSfx: true, withBgm: true}} />
+    <Composition id="MosquitoShort" component={MosqVideo} durationInFrames={MOSQ_TOTAL} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{withSfx: true, withBgm: true}} />
     <Composition id="FukuokaShort" component={FkVideo} durationInFrames={FK_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{withSfx: true, withBgm: true}} />
     <Composition id="DaniShort" component={DaniVideo} durationInFrames={DANI_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{withSfx: true, withBgm: true}} />
     <Composition id="HaeShort" component={HaeVideo} durationInFrames={HAE_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{withSfx: true, withBgm: true}} />
