@@ -35,6 +35,7 @@ import {KtVideo} from './kt/KtVideo';
 import {OsVideo} from './os/OsVideo';
 import {AiVideo} from './ai/AiVideo';
 import {FkVideo} from './fk/FkVideo';
+import {HalfPopVideo, TOTAL as HALFPOP_TOTAL} from './halfpop/HalfPopVideo';
 import {NoPhoneVideo, TOTAL as NOPHONE_TOTAL} from './nophone/NoPhoneVideo';
 import {HiberVideo, TOTAL as HIBER_TOTAL} from './hiber/HiberVideo';
 import {Day30Video, TOTAL as DAY30_TOTAL} from './day30/Day30Video';
@@ -158,6 +159,7 @@ export const Root: React.FC = () => (
     <Composition id="Day30Short" component={Day30Video} durationInFrames={DAY30_TOTAL} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{withSfx: true, withBgm: true}} />
     <Composition id="HibernateShort" component={HiberVideo} durationInFrames={HIBER_TOTAL} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{withSfx: true, withBgm: true}} />
     <Composition id="NoPhoneShort" component={NoPhoneVideo} durationInFrames={NOPHONE_TOTAL} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{withSfx: true, withBgm: true}} />
+    <Composition id="HalfPopShort" component={HalfPopVideo} durationInFrames={HALFPOP_TOTAL} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{withSfx: true, withBgm: true}} />
     <Composition id="FukuokaShort" component={FkVideo} durationInFrames={FK_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{withSfx: true, withBgm: true}} />
     <Composition id="DaniShort" component={DaniVideo} durationInFrames={DANI_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{withSfx: true, withBgm: true}} />
     <Composition id="HaeShort" component={HaeVideo} durationInFrames={HAE_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{withSfx: true, withBgm: true}} />
