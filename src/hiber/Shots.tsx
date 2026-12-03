@@ -93,42 +93,12 @@ export const BearShot: React.FC<{d: number}> = ({d}) => {
           <meshStandardMaterial color="#8a6a3a" roughness={1} />
         </mesh>
         {/* 丸くなって眠るクマ */}
-        <group position={[0, 0, -0.3]} rotation={[0, -0.2, 0]}>
-          <mesh position={[0, 0.45, 0]} scale={[0.9 * breath, 0.5 * breath, 0.6 * breath]} castShadow>
-            <sphereGeometry args={[1, 32, 24]} />
-            <meshStandardMaterial color={fur} roughness={0.95} />
-          </mesh>
-          <group position={[0.75, 0.32, 0.25]} rotation={[0, -0.6, 0.2]}>
-            <mesh scale={[0.32, 0.28, 0.3]} castShadow>
-              <sphereGeometry args={[1, 24, 18]} />
-              <meshStandardMaterial color={fur} roughness={0.95} />
-            </mesh>
-            <mesh position={[0.28, -0.05, 0]} scale={[0.16, 0.12, 0.14]}>
-              <sphereGeometry args={[1, 16, 12]} />
-              <meshStandardMaterial color="#6a5440" roughness={0.9} />
-            </mesh>
-            <mesh position={[0.42, -0.03, 0]} scale={0.04}>
-              <sphereGeometry args={[1, 10, 8]} />
-              <meshStandardMaterial color="#1a1412" roughness={0.3} />
-            </mesh>
-            {[-1, 1].map((s) => (
-              <mesh key={s} position={[-0.05, 0.25, s * 0.18]} scale={[0.07, 0.08, 0.04]}>
-                <sphereGeometry args={[1, 10, 8]} />
-                <meshStandardMaterial color={fur} />
-              </mesh>
-            ))}
-          </group>
-          {/* 前あし */}
-          <mesh position={[0.55, 0.12, 0.45]} rotation={[0, 0.4, Math.PI / 2]} scale={[0.12, 0.35, 0.12]} castShadow>
-            <capsuleGeometry args={[1, 0.6, 6, 12]} />
-            <meshStandardMaterial color={fur} />
-          </mesh>
-        </group>
+        <SleepingBear breath={breath} f={f} />
         {/* 寝息（白い息） */}
         {Array.from({length: 4}).map((_, i) => {
           const t = ((f * 0.012 + i / 4) % 1);
           return (
-            <mesh key={i} position={[0.75 + t * 0.6, 0.35 + t * 0.4, 0.15 + t * 0.3]} scale={0.05 + t * 0.15}>
+            <mesh key={i} position={[1.05 + t * 0.5, 0.3 + t * 0.4, 0.5 + t * 0.3]} scale={0.05 + t * 0.15}>
               <sphereGeometry args={[1, 10, 8]} />
               <meshStandardMaterial color="#ffffff" transparent opacity={0.3 * (1 - t)} depthWrite={false} />
             </mesh>
@@ -137,6 +107,92 @@ export const BearShot: React.FC<{d: number}> = ({d}) => {
         <Snowfall f={f} area={[14, 8, 14]} n={900} />
       </Stage>
     </AbsoluteFill>
+  );
+};
+
+
+// 毛なみのでこぼこをつけた球（クマの体のパーツ）
+const furGeo = (seed: number, amp = 0.035) => {
+  const g = new THREE.SphereGeometry(1, 72, 54);
+  const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    const n = fbm3(x * 9 + seed, y * 9, z * 9, 3, 2) * amp + fbm3(x * 2 + seed, y * 2, z * 2, 2, 2) * amp * 1.5;
+    p.setXYZ(i, x * (1 + n), y * (1 + n), z * (1 + n));
+  }
+  g.computeVertexNormals();
+  return g;
+};
+
+const SleepingBear: React.FC<{breath: number; f: number}> = ({breath, f}) => {
+  const geos = useMemo(() => [0, 1, 2, 3, 4, 5].map((i) => furGeo(i * 7.3)), []);
+  const fur = '#4e3828';
+  const furD = '#3a2a1e';
+  const muzzle = '#8a6a4e';
+  const M = (c: string) => <meshStandardMaterial color={c} roughness={0.97} />;
+  const earTwitch = Math.max(0, Math.sin(f * 0.05) - 0.97) * 6;
+  return (
+    <group position={[0, 0, -0.3]} rotation={[0, -0.2, 0]}>
+      {/* 胴体（丸まった背中） */}
+      <group scale={[breath, breath, breath]}>
+        <mesh geometry={geos[0]} position={[-0.05, 0.5, 0]} scale={[0.95, 0.52, 0.66]} rotation={[0, 0, 0.08]} castShadow receiveShadow>{M(fur)}</mesh>
+        {/* 肩の盛り上がり */}
+        <mesh geometry={geos[1]} position={[0.45, 0.62, 0.05]} scale={[0.5, 0.42, 0.5]} castShadow>{M(fur)}</mesh>
+        {/* おしりと後ろ足 */}
+        <mesh geometry={geos[2]} position={[-0.7, 0.42, 0.12]} scale={[0.48, 0.42, 0.52]} castShadow>{M(fur)}</mesh>
+      </group>
+      <mesh geometry={geos[3]} position={[-0.55, 0.14, 0.58]} rotation={[0, 0.5, 0]} scale={[0.3, 0.13, 0.17]} castShadow>{M(furD)}</mesh>
+      {/* 前あし（頭の下に重ねる） */}
+      {[0, 1].map((k) => (
+        <group key={k} position={[0.62 + k * 0.08, 0.12 + k * 0.1, 0.5 - k * 0.14]} rotation={[0, 0.75 - k * 0.2, 0]}>
+          <mesh geometry={geos[4]} scale={[0.34, 0.12, 0.13]} castShadow>{M(furD)}</mesh>
+          {[-1, 0, 1].map((c) => (
+            <mesh key={c} position={[0.33, -0.02, c * 0.055]} rotation={[0, 0, -Math.PI / 2]} scale={[0.012, 0.04, 0.012]}>
+              <coneGeometry args={[1, 1, 6]} />
+              <meshStandardMaterial color="#d8d0c0" roughness={0.5} />
+            </mesh>
+          ))}
+        </group>
+      ))}
+      {/* 頭（前あしにのせて眠る） */}
+      <group position={[0.82, 0.36, 0.42]} rotation={[0.1, -0.7, -0.12]}>
+        <mesh geometry={geos[5]} scale={[0.3, 0.27, 0.29]} castShadow>{M(fur)}</mesh>
+        {/* 鼻づら */}
+        <mesh position={[0.25, -0.06, 0]} rotation={[0, 0, -Math.PI / 2]} scale={[0.13, 0.17, 0.12]} castShadow>
+          <sphereGeometry args={[1, 24, 16]} />
+          {M(muzzle)}
+        </mesh>
+        <mesh position={[0.41, -0.04, 0]} scale={[0.045, 0.035, 0.055]}>
+          <sphereGeometry args={[1, 16, 12]} />
+          <meshStandardMaterial color="#16100c" roughness={0.25} />
+        </mesh>
+        {/* 閉じた目（細い線） */}
+        {[-1, 1].map((s) => (
+          <mesh key={s} position={[0.2, 0.07, s * 0.13]} rotation={[0, s * 0.5, 0.15]} scale={[0.045, 0.008, 0.012]}>
+            <sphereGeometry args={[1, 10, 6]} />
+            <meshStandardMaterial color="#120c08" roughness={0.6} />
+          </mesh>
+        ))}
+        {/* 丸い耳 */}
+        {[-1, 1].map((s) => (
+          <group key={s} position={[-0.04, 0.24, s * 0.17]} rotation={[s * 0.3 + (s > 0 ? earTwitch * 0.3 : 0), 0, 0.2]}>
+            <mesh scale={[0.06, 0.085, 0.085]} castShadow>
+              <sphereGeometry args={[1, 16, 12]} />
+              {M(fur)}
+            </mesh>
+            <mesh position={[0.035, 0.005, 0]} scale={[0.02, 0.055, 0.055]}>
+              <sphereGeometry args={[1, 12, 10]} />
+              {M('#2a1e16')}
+            </mesh>
+          </group>
+        ))}
+      </group>
+      {/* 背中に少し積もった雪 */}
+      <mesh position={[-0.15, 0.98 * breath, -0.05]} scale={[0.45, 0.05, 0.3]}>
+        <sphereGeometry args={[1, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2]} />
+        <meshStandardMaterial color="#f4f7fb" roughness={0.9} />
+      </mesh>
+    </group>
   );
 };
 
@@ -300,7 +356,8 @@ export const SpringDoorShot: React.FC<{d: number; openAt: number}> = ({d, openAt
   const keys: CamKey[] = [
     {f: 0, pos: [0.6, 1.9, -3.2], look: [0, 1.2, 1], fov: 52},
     {f: openAt + 20, pos: [0.5, 1.9, -2.9], look: [0, 1.0, 1], fov: 52, ease: LIN},
-    {f: d, pos: [2.8, 2.6, 4.8], look: [0, 0.9, 0.8], fov: 52, ease: LIN},
+    {f: openAt + 70, pos: [1.0, 1.7, -2.5], look: [-0.1, 1.1, 1], fov: 54},
+    {f: d, pos: [0.55, 2.35, -1.75], look: [0, 1.45, 1.5], fov: 60, ease: LIN},
   ];
   const boxes = useMemo(() => {
     const r = mulberry32(4);
@@ -377,6 +434,23 @@ export const SpringDoorShot: React.FC<{d: number; openAt: number}> = ({d, openAt
             <meshStandardMaterial map={card(b.c)} roughness={0.9} />
           </mesh>
         ))}
+        {/* ドアをあけた勢いで、家の中へ転がりこむ箱 */}
+        {[0, 1, 2, 3, 4].map((i) => {
+          const r = mulberry32(80 + i);
+          const t0 = openAt + 6 + i * 7;
+          const u = Math.max(0, Math.min(1, (f - t0) / 18));
+          const fall = u * u;
+          const x0 = (r() - 0.5) * 0.7, x1 = (r() - 0.5) * 1.1;
+          const z1 = -0.25 - r() * 0.45;
+          const y0 = 1.2 + i * 0.22;
+          const bounce = u >= 1 ? Math.max(0, Math.sin((f - t0 - 18) * 0.5) * Math.exp(-(f - t0 - 18) * 0.15) * 0.08) : 0;
+          return (
+            <mesh key={`fb${i}`} position={[x0 + (x1 - x0) * u, y0 + (0.14 - y0) * fall + bounce, 0.55 + (z1 - 0.55) * u]} rotation={[-u * (1.2 + r()), r() * 2, u * (r() - 0.5) * 2]} castShadow receiveShadow>
+              <boxGeometry args={[0.36 + r() * 0.15, 0.24, 0.3]} />
+              <meshStandardMaterial map={card(i % 3)} roughness={0.9} />
+            </mesh>
+          );
+        })}
         {/* 桜の木と、舞う花びら */}
         {[-3.5, 3.8].map((x, i) => (
           <group key={i} position={[x, 0, 5]}>
