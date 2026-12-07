@@ -17,3 +17,4 @@ out/day30/*_short.mp4 filter=lfs diff=lfs merge=lfs -text
 out/hiber/*_short.mp4 filter=lfs diff=lfs merge=lfs -text
 out/nophone/*_short.mp4 filter=lfs diff=lfs merge=lfs -text
 out/halfpop/*_short.mp4 filter=lfs diff=lfs merge=lfs -text
+out/nstar/*_short.mp4 filter=lfs diff=lfs merge=lfs -text
