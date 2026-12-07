@@ -2,7 +2,14 @@ import React, {useMemo} from 'react';
 import * as THREE from 'three';
 import {AbsoluteFill, useCurrentFrame, delayRender, continueRender} from 'remotion';
 import {Stage} from '../three/Stage';
-import {CameraRig, CamKey} from '../lib/CameraRig';
+import {CameraRig, CamKey, sampleCam} from '../lib/CameraRig';
+
+// 寄りでは近く、引きでは遠くに near を置いて深度の精度を保つ（道路のちらつき対策）
+const autoNear = (keys: CamKey[], f: number) => {
+  const {pos, look} = sampleCam(keys, f);
+  const d = Math.hypot(pos[0] - look[0], pos[1] - look[1], pos[2] - look[2]);
+  return Math.min(1, Math.max(0.01, d * 0.06));
+};
 import {SkyDome} from '../three/Landscape';
 import {Human, pose, Outfit} from '../three/Human';
 import {mulberry32, fbm3} from '../lib/rand';
@@ -339,7 +346,7 @@ export const SpoonShot: React.FC<{d: number; phase: 'hook' | 'sink' | 'pull' | '
   return (
     <AbsoluteFill>
       <Stage bg="#d89a78" shadows fog={['#c89a88', 60, 240]}>
-        <CameraRig keys={keys} near={0.01} far={600} />
+        <CameraRig keys={keys} near={autoNear(keys, f)} far={600} />
         <EnvMap intensity={0.35} />
         <SkyDome top="#3a4a8a" horizon="#ffb27a" sunDir={[-0.7, 0.08, -0.5]} sunColor="#ffcf8a" sunPower={8} radius={380} />
         <hemisphereLight args={['#ffd8b8', '#5a5060', 0.7]} />
@@ -523,9 +530,9 @@ export const ScaleShot: React.FC<{d: number}> = ({d}) => {
     {f: 0, pos: [0, 3.6, 17], look: [0, 2.7, 0], fov: 44},
     {f: d, pos: [-1.6, 3.4, 15.5], look: [0, 2.6, 0], fov: 44, ease: LIN},
   ];
-  // 人の山が先に乗っていて、スプーンを置いた瞬間に一気に傾く
+  // 人の山の側が先に下がっていて、スプーンを置いた瞬間にスプーン側へ一気に傾く
   const drop = sm((f - 18) / 14);
-  const tilt = -0.32 * drop + Math.sin(Math.max(0, f - 32) * 0.5) * Math.exp(-Math.max(0, f - 32) * 0.12) * 0.04 * drop;
+  const tilt = -0.18 + 0.5 * drop - Math.sin(Math.max(0, f - 32) * 0.5) * Math.exp(-Math.max(0, f - 32) * 0.12) * 0.04 * drop;
   const arm = 2.1;
   const pan = (side: number) => {
     const x = Math.cos(tilt) * arm * side;
@@ -621,8 +628,8 @@ export const ScaleShot: React.FC<{d: number}> = ({d}) => {
           <primitive object={body.m} />
           <primitive object={body.head} />
         </Pan>
-        <Label text="スプーン1杯" position={[lx, ly + 0.4, 0.6]} scale={0.55} color="#bfe0ff" />
-        <Label text="世界中の人" position={[rx, ry + 0.4, 0.6]} scale={0.55} />
+        <Label text="スプーン1杯" position={[lx, ly - 2.25, 0.9]} scale={0.55} color="#bfe0ff" />
+        <Label text="世界中の人" position={[rx, ry - 2.25, 0.9]} scale={0.55} />
       </Stage>
     </AbsoluteFill>
   );

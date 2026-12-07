@@ -293,7 +293,7 @@ export const Streets: React.FC<{green?: boolean; noMarks?: boolean; signalsOff?:
       {[0, Math.PI / 2].map((ry) => (
         <mesh key={ry} rotation={[-Math.PI / 2, 0, ry]} position={[0, 0.01, 0]} receiveShadow>
           <planeGeometry args={[400, RW]} />
-          <meshStandardMaterial map={asp} roughness={0.85} />
+          <meshStandardMaterial map={asp} roughness={0.85} polygonOffset polygonOffsetFactor={ry ? -2 : -1} polygonOffsetUnits={ry ? -2 : -1} />
         </mesh>
       ))}
       {/* 歩道（縁石つき） */}
