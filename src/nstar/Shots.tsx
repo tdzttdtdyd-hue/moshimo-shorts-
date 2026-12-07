@@ -352,7 +352,7 @@ export const SpoonShot: React.FC<{d: number; phase: 'hook' | 'sink' | 'pull' | '
         <hemisphereLight args={['#ffd8b8', '#5a5060', 0.7]} />
         <ambientLight intensity={0.18} />
         <primitive object={tgt} />
-        <directionalLight position={[-50, 22, -36]} target={tgt} intensity={2.0} color="#ffc890" castShadow shadow-mapSize={[4096, 4096]} shadow-camera-left={-30} shadow-camera-right={30} shadow-camera-top={30} shadow-camera-bottom={-30} shadow-camera-far={200} shadow-bias={-0.0003} />
+        <directionalLight position={[-36, 52, -26]} target={tgt} intensity={2.0} color="#ffc890" castShadow shadow-mapSize={[4096, 4096]} shadow-camera-left={-30} shadow-camera-right={30} shadow-camera-top={30} shadow-camera-bottom={-30} shadow-camera-far={200} shadow-bias={-0.0006} shadow-normalBias={0.04} />
         <Streets green={false} />
         <Buildings />
         <Cracks k={crackK} />
